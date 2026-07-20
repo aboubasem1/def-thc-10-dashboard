@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>DEF-THC-10 · Dashboard</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+:root{
+  --page-bg-1:#F2D8AE; --page-bg-2:#FAECD6;
+  --panel:#171412; --card:#1E1A17; --card-2:#241F1B; --card-3:#2B2520; --stroke:#352E27;
+  --ink:#FFFFFF; --muted:#A0968C;
+  --amber:#F2B84C; --lime:#B6F24C; --orange:#F5891C; --red:#E5584B; --white-chip:#F2F2F2;
+}
+*{box-sizing:border-box;} html,body{margin:0;padding:0;}
+body{min-height:100vh; background:radial-gradient(120% 120% at 50% 0%, var(--page-bg-2) 0%, var(--page-bg-1) 100%); font-family:'Inter',sans-serif; padding:40px 20px;}
+.frame{max-width:1240px; margin:0 auto; background:var(--panel); border-radius:32px; padding:32px 36px 36px; box-shadow:0 40px 80px rgba(40,25,10,0.3); color:var(--ink);}
+.topnav{display:flex; align-items:center; justify-content:space-between; margin-bottom:30px; flex-wrap:wrap; gap:16px;}
+.logo{width:44px;height:44px;border-radius:50%; background:var(--amber); color:#111; display:flex;align-items:center;justify-content:center; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:13px;}
+.profile{display:flex; align-items:center; gap:10px;}
+.profile-text{text-align:right; line-height:1.3;}
+.profile-name{font-size:13px; font-weight:600;}
+.profile-handle{font-size:11.5px; color:var(--muted);}
+.profile-avatar{width:42px;height:42px;border-radius:50%; background:linear-gradient(135deg,var(--amber),var(--orange)); display:flex;align-items:center;justify-content:center; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; color:#111;}
+.headline{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:32px; text-transform:uppercase; letter-spacing:0.5px; margin:0 0 6px;}
+.sub{color:var(--muted); font-size:13px; margin:0 0 26px;}
+.grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px;}
+.size-1{grid-column:span 1;} .size-2{grid-column:span 2;} .size-3{grid-column:span 3;}
+.card{background:var(--card); border:1px solid var(--stroke); border-radius:22px; padding:20px; transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease; animation:cd-in .35s ease backwards;}
+.card:hover{transform:translateY(-2px); box-shadow:0 10px 26px rgba(0,0,0,0.3); border-color:#453b30;}
+.card.dragging{opacity:0.4; transform:scale(0.98);}
+.grid > .card:nth-child(1){animation-delay:.02s;} .grid > .card:nth-child(2){animation-delay:.06s;}
+.grid > .card:nth-child(3){animation-delay:.10s;} .grid > .card:nth-child(4){animation-delay:.14s;}
+.grid > .card:nth-child(5){animation-delay:.18s;}
+@keyframes cd-in{from{opacity:0; transform:translateY(10px);} to{opacity:1;}}
+@media (prefers-reduced-motion: reduce){ .card{animation:none;} *{transition-duration:0.01ms !important;} }
+.card-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;}
+.card-head-left{display:flex; align-items:center; gap:8px;}
+.card-head h2{font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; margin:0;}
+.drag-handle{color:var(--muted); cursor:grab; font-size:13px; padding:2px 4px; border-radius:6px; user-select:none;}
+.drag-handle:hover{color:var(--ink); background:var(--card-2);}
+.pill{font-size:10.5px; font-family:'IBM Plex Mono',monospace; padding:4px 10px; border-radius:999px; background:var(--card-2); color:var(--muted);}
+/* Dossier */
+.dossier-progress{margin-bottom:14px;}
+.dp-bar{height:6px; border-radius:999px; background:var(--card-2); overflow:hidden;}
+.dp-fill{height:100%; background:var(--amber); width:0%; transition:width .4s ease;}
+.dp-label{font-size:11px; color:var(--muted); margin-top:6px;}
+.chapter-list{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:6px; max-height:300px; overflow-y:auto;}
+.chapter{display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:10px; background:var(--card-2); font-size:11.5px; cursor:pointer; transition:background .15s ease, opacity .2s ease;}
+.chapter:hover{background:var(--card-3);}
+.chapter.done{opacity:0.5;}
+.chapter.done .ch-label{text-decoration:line-through;}
+.ch-check{width:16px;height:16px;border-radius:50%; border:1.5px solid var(--muted); flex-shrink:0; display:flex;align-items:center;justify-content:center; transition:background .15s ease, border-color .15s ease;}
+.ch-check svg{width:9px;height:9px;overflow:visible;}
+.ch-check path{fill:none; stroke:#111; stroke-width:3; stroke-linecap:round; stroke-dasharray:16; stroke-dashoffset:16; transition:stroke-dashoffset .25s ease;}
+.chapter.done .ch-check{background:var(--amber); border-color:var(--amber);}
+.chapter.done .ch-check path{stroke-dashoffset:0;}
+.ch-num{font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--muted); flex-shrink:0;}
+/* Chargen */
+.batch-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px;}
+.batch{background:var(--card-2); border-radius:14px; padding:12px; transition:background .15s ease;}
+.batch:hover{background:var(--card-3);}
+.batch-top{display:flex; justify-content:space-between; align-items:center;}
+.batch-name{font-size:12.5px; font-weight:600;}
+.batch-detail{font-size:11px; color:var(--muted); margin-top:4px; line-height:1.5;}
+.status-pill{font-size:10.5px; font-weight:600; font-family:'IBM Plex Mono',monospace; padding:5px 11px; border-radius:999px; color:#111;}
+.status-pill.valid{background:var(--lime);} .status-pill.dev{background:var(--white-chip);} .status-pill.offen{background:var(--orange);}
+/* Rohstoffe */
+.mat-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px;}
+.mat{display:grid; grid-template-columns:1fr auto; align-items:center; gap:12px; background:var(--card-2); border-radius:14px; padding:10px 12px; transition:background .15s ease;}
+.mat:hover{background:var(--card-3);}
+.mat-name{font-size:12.5px; font-weight:600;}
+.mat-meta{font-size:11px; color:var(--muted); margin-top:1px;}
+/* HPLC */
+.test-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px;}
+.test{display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; background:var(--card-2); border-radius:14px; padding:10px 12px; transition:background .15s ease;}
+.test:hover{background:var(--card-3);}
+.test-icon{width:30px;height:30px;border-radius:50%; display:flex;align-items:center;justify-content:center; font-size:11px; font-weight:700; color:#111;}
+.test-name{font-size:12.5px; font-weight:600;}
+.test-meta{font-size:11px; color:var(--muted);}
+/* Todos */
+.todo-add{display:flex; gap:8px; margin-bottom:12px;}
+.todo-add input{flex:1; background:var(--card-2); border:1px solid var(--stroke); border-radius:10px; padding:9px 12px; color:var(--ink); font-size:12.5px; font-family:'Inter',sans-serif;}
+.todo-add input:focus{outline:1.5px solid var(--amber);}
+.todo-add button{width:34px; border:none; border-radius:10px; background:var(--amber); color:#111; font-size:16px; font-weight:700; cursor:pointer; transition:transform .12s ease;}
+.todo-add button:active{transform:scale(0.9);}
+.todo-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; max-height:200px; overflow-y:auto;}
+.todo-item{display:flex; align-items:center; gap:8px; padding:9px 10px; border-radius:12px; background:var(--card-2); cursor:pointer; font-size:12.5px; transition:background .15s ease, opacity .2s ease;}
+.todo-item:hover{background:var(--card-3);}
+.todo-item.done{opacity:0.45;}
+.todo-item.done .todo-label{text-decoration:line-through;}
+.dot-check{width:18px;height:18px;border-radius:50%; border:1.5px solid var(--muted); flex-shrink:0; display:flex;align-items:center;justify-content:center; transition:background .15s ease, border-color .15s ease;}
+.dot-check svg{width:10px;height:10px;overflow:visible;}
+.dot-check path{fill:none; stroke:#111; stroke-width:3; stroke-linecap:round; stroke-dasharray:16; stroke-dashoffset:16; transition:stroke-dashoffset .25s ease .05s;}
+.todo-item.done .dot-check{background:var(--amber); border-color:var(--amber);}
+.todo-item.done .dot-check path{stroke-dashoffset:0;}
+.todo-label{flex:1;}
+.todo-del{background:none;border:none;color:var(--muted);font-size:14px;cursor:pointer;padding:0 2px;}
+.todo-del:hover{color:var(--red);}
+.empty-hint{color:var(--muted); font-size:12px; padding:8px 2px;}
+#toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%); background:var(--ink); color:#111; font-size:12.5px; font-weight:600; padding:10px 18px; border-radius:999px; opacity:0; pointer-events:none; transition:opacity .2s ease; z-index:100;}
+#toast.show{opacity:1;}
+@media (max-width:980px){ .grid{grid-template-columns:1fr;} .size-1,.size-2,.size-3{grid-column:1/-1;} .chapter-list{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="topnav">
+    <div class="logo">THC</div>
+    <div class="profile">
+      <div class="profile-text"><div class="profile-name">Elias</div><div class="profile-handle">@Lambertus-Apotheke</div></div>
+      <div class="profile-avatar">E</div>
+    </div>
+  </div>
+  <h1 class="headline">DEF-THC-10</h1>
+  <p class="sub">Pektin-basiertes THC-Fruchtgummi · 10 mg THC/Stück · § 8 ApBetrO Defektur · MedCanG</p>
+
+  <div class="grid" id="grid">
+
+    <div class="card size-2" id="c-dossier" draggable="true">
+      <div class="card-head">
+        <div class="card-head-left"><span class="drag-handle">⠿</span><h2>Regulatorisches Dossier</h2></div>
+        <span class="pill">14 Kapitel · § 8 ApBetrO</span>
+      </div>
+      <div class="dossier-progress">
+        <div class="dp-bar"><div class="dp-fill" id="dp-fill"></div></div>
+        <div class="dp-label" id="dp-label">0 von 14 Kapiteln abgeschlossen</div>
+      </div>
+      <ul class="chapter-list" id="chapter-list"></ul>
+    </div>
+
+    <div class="card size-1" id="c-todos" draggable="true">
+      <div class="card-head"><div class="card-head-left"><span class="drag-handle">⠿</span><h2>To-Dos</h2></div></div>
+      <form class="todo-add" id="todo-form">
+        <input type="text" id="todo-input" placeholder="Neue Aufgabe…" autocomplete="off" maxlength="140">
+        <button type="submit">+</button>
+      </form>
+      <ul class="todo-list" id="todo-list"></ul>
+    </div>
+
+    <div class="card size-1" id="c-batches" draggable="true">
+      <div class="card-head"><div class="card-head-left"><span class="drag-handle">⠿</span><h2>Chargen</h2></div></div>
+      <ul class="batch-list" id="batch-list"></ul>
+    </div>
+
+    <div class="card size-1" id="c-materials" draggable="true">
+      <div class="card-head"><div class="card-head-left"><span class="drag-handle">⠿</span><h2>Rohstoffe</h2></div></div>
+      <ul class="mat-list" id="mat-list"></ul>
+    </div>
+
+    <div class="card size-1" id="c-tests" draggable="true">
+      <div class="card-head"><div class="card-head-left"><span class="drag-handle">⠿</span><h2>Analytik &amp; Freigabe</h2></div></div>
+      <ul class="test-list" id="test-list"></ul>
+    </div>
+
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+(function(){
+const NS = 'defthc10:';
+const STORAGE_AVAILABLE = typeof window.storage !== 'undefined' && typeof window.storage.get === 'function';
+async function sGet(k){ if(!STORAGE_AVAILABLE) return null; try{ const r = await window.storage.get(NS+k,false); return r?r.value:null; }catch(e){ return null; } }
+async function sSet(k,v){ if(!STORAGE_AVAILABLE) return false; try{ const r = await window.storage.set(NS+k,v,false); return !!r; }catch(e){ console.error(e); return false; } }
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._x); t._x=setTimeout(()=>t.classList.remove('show'),1500); }
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+const CHECK = '<svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>';
+
+/* Dossier-Kapitel (Status wird gespeichert) */
+let chapters = [
+  'Produktbeschreibung','Rezeptur & Zusammensetzung','Herstellungsprotokoll','Prüfanweisungen',
+  'Stabilitätsbegründung','Risikobewertung Hilfsstoffe','Lieferantenqualifizierung','Kennzeichnung § 14 ApBetrO',
+  'Plausibilität & Dosierung','Hygiene & Reinigung','Chargendokumentation','Freigabeverfahren',
+  'Marktbewertung','Anlagen & Nachweise'
+].map((t,i)=>({num:i+1, title:t, done:false}));
+
+function updateDossier(){
+  const done = chapters.filter(c=>c.done).length;
+  document.getElementById('dp-fill').style.width = Math.round(done/chapters.length*100)+'%';
+  document.getElementById('dp-label').textContent = done+' von '+chapters.length+' Kapiteln abgeschlossen';
+}
+function renderChapters(){
+  const el = document.getElementById('chapter-list'); el.innerHTML='';
+  chapters.forEach(c=>{
+    const li = document.createElement('li');
+    li.className = 'chapter' + (c.done?' done':'');
+    li.innerHTML = `<span class="ch-check">${CHECK}</span><span class="ch-num">K${String(c.num).padStart(2,'0')}</span><span class="ch-label">${esc(c.title)}</span>`;
+    li.addEventListener('click', ()=>{
+      c.done = !c.done; li.classList.toggle('done', c.done);
+      updateDossier();
+      sSet('chapters', JSON.stringify(chapters)).then(ok=>{ if(ok) toast('Gespeichert'); });
+    });
+    el.appendChild(li);
+  });
+  updateDossier();
+}
+renderChapters();
+
+/* Chargen */
+const batches = [
+  {name:'3,0 g Konfiguration', detail:'10 mg THC/Stück · 440 Stück gepuffert · Rezeptur validiert', status:'valid', label:'Validiert'},
+  {name:'3,3 g Konfiguration', detail:'10 mg THC/Stück · 440 Stück gepuffert · Rezeptur validiert', status:'valid', label:'Validiert'},
+  {name:'Nächste Defektur-Charge', detail:'Termin offen · Formen-Sourcing läuft (Maé Innovation)', status:'offen', label:'Geplant'},
+];
+const bl = document.getElementById('batch-list');
+batches.forEach(b=>{
+  bl.insertAdjacentHTML('beforeend', `
+    <li class="batch">
+      <div class="batch-top"><span class="batch-name">${esc(b.name)}</span><span class="status-pill ${b.status}">${b.label}</span></div>
+      <div class="batch-detail">${esc(b.detail)}</div>
+    </li>`);
+});
+
+/* Rohstoffe */
+const mats = [
+  {name:'Pektin Classic CS 509', meta:'Herbstreith & Fox via Dr. Behr · kein §13-AMG-Lieferant EU-weit — Risikobewertung dokumentiert', status:'dev', label:'Non-GMP'},
+  {name:'Stobitose 4268 Glukosesirup', meta:'Stockmeier Food · vegan bestätigt', status:'dev', label:'Non-GMP'},
+  {name:'THC-Destillat', meta:'Cannamedical · CKSI26E8503GE · 88,72% THC', status:'valid', label:'EU-GMP'},
+  {name:'Glukosesirup DE40 (pharm.)', meta:'TS ~80% · Defektur-Begründung § 6 Abs. 3 ApBetrO', status:'dev', label:'Dokumentiert'},
+];
+const ml = document.getElementById('mat-list');
+mats.forEach(m=>{
+  ml.insertAdjacentHTML('beforeend', `
+    <li class="mat">
+      <span><div class="mat-name">${esc(m.name)}</div><div class="mat-meta">${esc(m.meta)}</div></span>
+      <span class="status-pill ${m.status}">${m.label}</span>
+    </li>`);
+});
+
+/* Analytik */
+const tests = [
+  {name:'ZL', meta:'Externe HPLC-Prüfung · Chargenfreigabe', color:'var(--lime)', icon:'ZL'},
+  {name:'Miraculix', meta:'Externe HPLC-Prüfung · Chargenfreigabe', color:'var(--lime)', icon:'MX'},
+  {name:'Jürgen Meins (Labor)', meta:'Methodenentwicklung · Kontakt offen', color:'var(--orange)', icon:'JM'},
+];
+const tl = document.getElementById('test-list');
+tests.forEach(t=>{
+  tl.insertAdjacentHTML('beforeend', `
+    <li class="test">
+      <span class="test-icon" style="background:${t.color}">${t.icon}</span>
+      <span><div class="test-name">${esc(t.name)}</div><div class="test-meta">${esc(t.meta)}</div></span>
+    </li>`);
+});
+
+/* Todos */
+let todos = [
+  {id:1, text:'Silikonformen-Anfrage Maé Innovation nachfassen', done:false},
+  {id:2, text:'Stabilitätsdaten nächste Messung einplanen', done:false},
+  {id:3, text:'Etiketten-Template final gegen ZebraDesigner testen', done:false},
+];
+let idc = 100;
+function renderTodos(){
+  const list = document.getElementById('todo-list'); list.innerHTML='';
+  if(todos.length===0){ list.innerHTML='<li class="empty-hint">Keine Aufgaben</li>'; return; }
+  todos.forEach(t=>{
+    const li = document.createElement('li');
+    li.className = 'todo-item' + (t.done?' done':'');
+    li.innerHTML = `<span class="dot-check">${CHECK}</span><span class="todo-label">${esc(t.text)}</span><button type="button" class="todo-del">✕</button>`;
+    const toggle = ()=>{ t.done=!t.done; li.classList.toggle('done',t.done); persist(); };
+    li.querySelector('.dot-check').addEventListener('click', toggle);
+    li.querySelector('.todo-label').addEventListener('click', toggle);
+    li.querySelector('.todo-del').addEventListener('click', e=>{ e.stopPropagation(); todos=todos.filter(x=>x.id!==t.id); renderTodos(); persist(); });
+    list.appendChild(li);
+  });
+}
+function persist(){ sSet('todos', JSON.stringify(todos)).then(ok=>{ if(ok) toast('Gespeichert'); }); }
+document.getElementById('todo-form').addEventListener('submit', e=>{
+  e.preventDefault();
+  const i = document.getElementById('todo-input'); const v = i.value.trim(); if(!v) return;
+  todos.unshift({id:idc++, text:v, done:false}); i.value=''; renderTodos(); persist();
+});
+
+/* Karten-Drag&Drop */
+const grid = document.getElementById('grid');
+let dragId = null;
+function afterEl(y){
+  const els = Array.from(grid.querySelectorAll(':scope > .card:not(.dragging)'));
+  let c = {o:-Infinity, el:null};
+  els.forEach(ch=>{ const b=ch.getBoundingClientRect(); const o=y-b.top-b.height/2; if(o<0 && o>c.o) c={o, el:ch}; });
+  return c.el;
+}
+grid.querySelectorAll(':scope > .card').forEach(card=>{
+  card.addEventListener('dragstart', ()=>{ dragId=card.id; card.classList.add('dragging'); });
+  card.addEventListener('dragend', ()=>{
+    card.classList.remove('dragging'); dragId=null;
+    sSet('layout', JSON.stringify(Array.from(grid.children).map(c=>c.id)));
+  });
+});
+grid.addEventListener('dragover', e=>{
+  if(!dragId) return; e.preventDefault();
+  const d = document.getElementById(dragId); const a = afterEl(e.clientY);
+  if(a==null) grid.appendChild(d); else if(a!==d) grid.insertBefore(d,a);
+});
+
+/* Init */
+async function init(){
+  renderTodos();
+  const [st, sc, sl] = await Promise.all([sGet('todos'), sGet('chapters'), sGet('layout')]);
+  if(st){ try{ const p=JSON.parse(st); if(Array.isArray(p)){ todos=p; idc=Math.max(100,...todos.map(t=>t.id||0))+1; renderTodos(); } }catch(e){} }
+  if(sc){ try{ const p=JSON.parse(sc); if(Array.isArray(p) && p.length===chapters.length){ chapters=p; renderChapters(); } }catch(e){} }
+  if(sl){ try{ const order=JSON.parse(sl); if(Array.isArray(order)){ order.forEach(id=>{ const el=document.getElementById(id); if(el) grid.appendChild(el); }); } }catch(e){} }
+}
+init();
+})();
+</script>
+</body>
+</html>
