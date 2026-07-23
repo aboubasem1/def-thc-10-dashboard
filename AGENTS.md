@@ -15,8 +15,16 @@ python3 -m http.server 8000
 
 Opening the file directly via `file://` also works. Editing is done by modifying the inline `<style>`/`<script>` in the single HTML file.
 
+### Source-of-truth defaults (consistency)
+
+- Destillat concentration defaults to **CoA 88,72 %** (Cannamedical). The **85 %** toggle exists only to surface concentration drift — not as an approved calc basis.
+- Configuration defaults to **3,0 g · 440** (dossier-leading view). The **3,3 g** and **3,5 g** toggles exist because the binding config is still undecided; do not hard-code one as final in new documents without an explicit decision.
+- Kennzeichnung / Kap. 10: **MedCanG · § 8 ApBetrO** only. BtMVV / „Enthält Betäubungsmittel“ is taboo.
+- 3,0 g recipe rows (except Destillat, TNC, Säure) are **scaled from the confirmed 3,3 g recipe**. Replace with HP-DEF-THC-10-01 figures when available. TNC 3,0 g and Säure 26,0 g stay fixed batch absolutes.
+
 ### Non-obvious caveats
 
-- Persistence uses an injected host bridge `window.storage` (namespaced keys `defthc10:`). In a plain browser this bridge is absent, so `STORAGE_AVAILABLE` is false: To-Dos, dossier chapter state, and card layout work in-memory only and are NOT saved across reloads, and the "Gespeichert" toast will not fire for those actions. This is expected — the app degrades gracefully.
+- Persistence uses an injected host bridge `window.storage` (namespaced keys `defthc10:`). In a plain browser this bridge is absent, so `STORAGE_AVAILABLE` is false: To-Dos, dossier chapter state, prefs (config/conc), and card layout work in-memory only and are NOT saved across reloads, and the "Gespeichert" toast will not fire for those actions. This is expected — the app degrades gracefully.
 - Google Fonts are loaded from a CDN (`fonts.googleapis.com`). Without internet the layout still works using fallback system fonts.
 - There are no databases, backend APIs, or auxiliary services.
+- Bestandsmengen and MHD for Destillat/Glukosesirup are not captured yet — Rohstoff-Board marks them as missing.
