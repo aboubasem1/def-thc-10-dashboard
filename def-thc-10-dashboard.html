@@ -2,18 +2,20 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DEF-THC-10 · Dashboard</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
 :root{
   --page-bg-1:#F2D8AE; --page-bg-2:#FAECD6;
   --panel:#171412; --card:#1E1A17; --card-2:#241F1B; --card-3:#2B2520; --stroke:#352E27;
   --ink:#FFFFFF; --muted:#A0968C;
   --amber:#F2B84C; --lime:#B6F24C; --orange:#F5891C; --red:#E5584B; --white-chip:#F2F2F2;
+  --blue:#7EB8F7;
 }
 *{box-sizing:border-box;} html,body{margin:0;padding:0;}
-body{min-height:100vh; background:radial-gradient(120% 120% at 50% 0%, var(--page-bg-2) 0%, var(--page-bg-1) 100%); font-family:'Inter',sans-serif; padding:40px 20px;}
-.frame{max-width:1240px; margin:0 auto; background:var(--panel); border-radius:32px; padding:32px 36px 36px; box-shadow:0 40px 80px rgba(40,25,10,0.3); color:var(--ink);}
+body{min-height:100vh; background:radial-gradient(120% 120% at 50% 0%, var(--page-bg-2) 0%, var(--page-bg-1) 100%); font-family:'IBM Plex Sans',sans-serif; padding:40px 20px;}
+.frame{max-width:1280px; margin:0 auto; background:var(--panel); border-radius:32px; padding:32px 36px 36px; box-shadow:0 40px 80px rgba(40,25,10,0.3); color:var(--ink);}
 .topnav{display:flex; align-items:center; justify-content:space-between; margin-bottom:30px; flex-wrap:wrap; gap:16px;}
 .logo{width:44px;height:44px;border-radius:50%; background:var(--amber); color:#111; display:flex;align-items:center;justify-content:center; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:13px;}
 .profile{display:flex; align-items:center; gap:10px;}
@@ -22,7 +24,12 @@ body{min-height:100vh; background:radial-gradient(120% 120% at 50% 0%, var(--pag
 .profile-handle{font-size:11.5px; color:var(--muted);}
 .profile-avatar{width:42px;height:42px;border-radius:50%; background:linear-gradient(135deg,var(--amber),var(--orange)); display:flex;align-items:center;justify-content:center; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; color:#111;}
 .headline{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:32px; text-transform:uppercase; letter-spacing:0.5px; margin:0 0 6px;}
-.sub{color:var(--muted); font-size:13px; margin:0 0 26px;}
+.sub{color:var(--muted); font-size:13px; margin:0 0 18px;}
+.truth-bar{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px;}
+.truth-chip{font-size:11px; font-family:'IBM Plex Mono',monospace; padding:6px 11px; border-radius:999px; background:var(--card-2); border:1px solid var(--stroke); color:var(--muted);}
+.truth-chip.ok{color:#111; background:var(--lime); border-color:transparent;}
+.truth-chip.warn{color:#111; background:var(--orange); border-color:transparent;}
+.truth-chip.bad{color:#fff; background:var(--red); border-color:transparent;}
 .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px;}
 .size-1{grid-column:span 1;} .size-2{grid-column:span 2;} .size-3{grid-column:span 3;}
 .card{background:var(--card); border:1px solid var(--stroke); border-radius:22px; padding:20px; transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease; animation:cd-in .35s ease backwards;}
@@ -30,21 +37,26 @@ body{min-height:100vh; background:radial-gradient(120% 120% at 50% 0%, var(--pag
 .card.dragging{opacity:0.4; transform:scale(0.98);}
 .grid > .card:nth-child(1){animation-delay:.02s;} .grid > .card:nth-child(2){animation-delay:.06s;}
 .grid > .card:nth-child(3){animation-delay:.10s;} .grid > .card:nth-child(4){animation-delay:.14s;}
-.grid > .card:nth-child(5){animation-delay:.18s;}
+.grid > .card:nth-child(5){animation-delay:.18s;} .grid > .card:nth-child(6){animation-delay:.22s;}
+.grid > .card:nth-child(7){animation-delay:.26s;} .grid > .card:nth-child(8){animation-delay:.30s;}
 @keyframes cd-in{from{opacity:0; transform:translateY(10px);} to{opacity:1;}}
 @media (prefers-reduced-motion: reduce){ .card{animation:none;} *{transition-duration:0.01ms !important;} }
-.card-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;}
+.card-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; gap:10px; flex-wrap:wrap;}
 .card-head-left{display:flex; align-items:center; gap:8px;}
 .card-head h2{font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; margin:0;}
 .drag-handle{color:var(--muted); cursor:grab; font-size:13px; padding:2px 4px; border-radius:6px; user-select:none;}
 .drag-handle:hover{color:var(--ink); background:var(--card-2);}
 .pill{font-size:10.5px; font-family:'IBM Plex Mono',monospace; padding:4px 10px; border-radius:999px; background:var(--card-2); color:var(--muted);}
+.status-pill{font-size:10.5px; font-weight:600; font-family:'IBM Plex Mono',monospace; padding:5px 11px; border-radius:999px; color:#111; white-space:nowrap;}
+.status-pill.valid{background:var(--lime);} .status-pill.dev{background:var(--white-chip);} .status-pill.offen{background:var(--orange);}
+.status-pill.bad{background:var(--red); color:#fff;} .status-pill.wait{background:var(--blue); color:#111;}
+.status-pill.struct{background:#C9B8A2;}
 /* Dossier */
 .dossier-progress{margin-bottom:14px;}
 .dp-bar{height:6px; border-radius:999px; background:var(--card-2); overflow:hidden;}
 .dp-fill{height:100%; background:var(--amber); width:0%; transition:width .4s ease;}
 .dp-label{font-size:11px; color:var(--muted); margin-top:6px;}
-.chapter-list{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:6px; max-height:300px; overflow-y:auto;}
+.chapter-list{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:6px; max-height:280px; overflow-y:auto;}
 .chapter{display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:10px; background:var(--card-2); font-size:11.5px; cursor:pointer; transition:background .15s ease, opacity .2s ease;}
 .chapter:hover{background:var(--card-3);}
 .chapter.done{opacity:0.5;}
@@ -55,31 +67,66 @@ body{min-height:100vh; background:radial-gradient(120% 120% at 50% 0%, var(--pag
 .chapter.done .ch-check{background:var(--amber); border-color:var(--amber);}
 .chapter.done .ch-check path{stroke-dashoffset:0;}
 .ch-num{font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--muted); flex-shrink:0;}
-/* Chargen */
-.batch-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px;}
-.batch{background:var(--card-2); border-radius:14px; padding:12px; transition:background .15s ease;}
-.batch:hover{background:var(--card-3);}
-.batch-top{display:flex; justify-content:space-between; align-items:center;}
-.batch-name{font-size:12.5px; font-weight:600;}
-.batch-detail{font-size:11px; color:var(--muted); margin-top:4px; line-height:1.5;}
-.status-pill{font-size:10.5px; font-weight:600; font-family:'IBM Plex Mono',monospace; padding:5px 11px; border-radius:999px; color:#111;}
-.status-pill.valid{background:var(--lime);} .status-pill.dev{background:var(--white-chip);} .status-pill.offen{background:var(--orange);}
+/* Bottlenecks */
+.bn-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; max-height:340px; overflow-y:auto;}
+.bn{display:grid; grid-template-columns:28px 1fr auto; gap:10px; align-items:start; background:var(--card-2); border-radius:14px; padding:11px 12px;}
+.bn-num{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted); padding-top:2px;}
+.bn-title{font-size:12.5px; font-weight:600; line-height:1.35;}
+.bn-meta{font-size:11px; color:var(--muted); margin-top:3px; line-height:1.45;}
+.bn-fix{display:flex; flex-direction:column; align-items:flex-end; gap:4px;}
+.bn-blocks{font-size:10px; color:var(--muted); text-align:right; max-width:120px;}
+/* Toggles */
+.toggle-row{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;}
+.seg{display:inline-flex; background:var(--card-2); border-radius:12px; padding:3px; border:1px solid var(--stroke);}
+.seg button{appearance:none; border:0; background:transparent; color:var(--muted); font-family:'IBM Plex Sans',sans-serif; font-size:11.5px; font-weight:600; padding:7px 11px; border-radius:9px; cursor:pointer; transition:background .15s ease, color .15s ease;}
+.seg button.active{background:var(--amber); color:#111;}
+.seg button.drift{outline:1px dashed var(--red);}
+.seg button.drift.active{background:var(--red); color:#fff;}
+.note{font-size:11px; color:var(--muted); line-height:1.45; margin:0 0 12px;}
+.note strong{color:var(--ink); font-weight:600;}
+.warn-box{background:rgba(229,88,75,0.12); border:1px solid rgba(229,88,75,0.35); color:#F5C0BA; border-radius:12px; padding:10px 12px; font-size:11.5px; line-height:1.45; margin-bottom:12px;}
+.warn-box.amber{background:rgba(245,137,28,0.12); border-color:rgba(245,137,28,0.35); color:#F7C894;}
+/* Chargen calc */
+.kpi-row{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px;}
+.kpi{background:var(--card-2); border-radius:12px; padding:10px;}
+.kpi-l{font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.4px;}
+.kpi-v{font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:700; margin-top:4px;}
+.kpi-s{font-size:10.5px; color:var(--muted); margin-top:2px;}
+.tbl{width:100%; border-collapse:collapse; font-size:12px;}
+.tbl th{text-align:left; font-size:10px; color:var(--muted); font-weight:500; text-transform:uppercase; letter-spacing:0.4px; padding:0 8px 8px 0;}
+.tbl td{padding:7px 8px 7px 0; border-top:1px solid var(--stroke); vertical-align:middle;}
+.tbl td.num,.tbl th.num{text-align:right; font-family:'IBM Plex Mono',monospace; font-size:11.5px;}
+.tbl .fixed{color:var(--amber);}
+.tbl .scaled{color:var(--muted);}
+.cost-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;}
+.cost-box{background:var(--card-2); border-radius:12px; padding:12px;}
+.cost-box .l{font-size:11px; color:var(--muted);}
+.cost-box .v{font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; margin-top:4px;}
 /* Rohstoffe */
 .mat-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px;}
-.mat{display:grid; grid-template-columns:1fr auto; align-items:center; gap:12px; background:var(--card-2); border-radius:14px; padding:10px 12px; transition:background .15s ease;}
+.mat{display:grid; grid-template-columns:1fr auto; align-items:start; gap:12px; background:var(--card-2); border-radius:14px; padding:11px 12px; transition:background .15s ease;}
 .mat:hover{background:var(--card-3);}
 .mat-name{font-size:12.5px; font-weight:600;}
-.mat-meta{font-size:11px; color:var(--muted); margin-top:1px;}
-/* HPLC */
-.test-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px;}
-.test{display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; background:var(--card-2); border-radius:14px; padding:10px 12px; transition:background .15s ease;}
-.test:hover{background:var(--card-3);}
-.test-icon{width:30px;height:30px;border-radius:50%; display:flex;align-items:center;justify-content:center; font-size:11px; font-weight:700; color:#111;}
-.test-name{font-size:12.5px; font-weight:600;}
-.test-meta{font-size:11px; color:var(--muted);}
-/* Todos */
+.mat-meta{font-size:11px; color:var(--muted); margin-top:3px; line-height:1.45;}
+.mat-tags{display:flex; flex-wrap:wrap; gap:5px; margin-top:7px;}
+.tag{font-size:10px; font-family:'IBM Plex Mono',monospace; padding:3px 7px; border-radius:999px; background:var(--card-3); color:var(--muted);}
+.tag.miss{background:rgba(229,88,75,0.18); color:#F5C0BA;}
+.tag.ok{background:rgba(182,242,76,0.18); color:#D4F79A;}
+/* Ampel */
+.ampel-list{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:6px; max-height:300px; overflow-y:auto;}
+.ampel{display:grid; grid-template-columns:auto 1fr auto; gap:8px; align-items:center; background:var(--card-2); border-radius:10px; padding:8px 10px; font-size:11.5px;}
+.dot{width:10px;height:10px;border-radius:50%; flex-shrink:0;}
+.dot.red{background:var(--red);} .dot.yellow{background:var(--orange);} .dot.green{background:var(--lime);}
+.ampel-meta{font-size:10px; color:var(--muted); font-family:'IBM Plex Mono',monospace;}
+/* Label preview */
+.label-preview{background:var(--card-2); border-radius:14px; padding:14px; border:1px dashed var(--stroke);}
+.label-preview h3{margin:0 0 8px; font-size:13px; font-family:'Space Grotesk',sans-serif;}
+.label-preview p{margin:0 0 6px; font-size:12px; line-height:1.45;}
+.label-preview .ok-line{color:var(--lime); font-size:11.5px;}
+.label-preview .bad-line{color:var(--red); font-size:11.5px; text-decoration:line-through; opacity:0.75;}
+/* Todos / analytik */
 .todo-add{display:flex; gap:8px; margin-bottom:12px;}
-.todo-add input{flex:1; background:var(--card-2); border:1px solid var(--stroke); border-radius:10px; padding:9px 12px; color:var(--ink); font-size:12.5px; font-family:'Inter',sans-serif;}
+.todo-add input{flex:1; background:var(--card-2); border:1px solid var(--stroke); border-radius:10px; padding:9px 12px; color:var(--ink); font-size:12.5px; font-family:'IBM Plex Sans',sans-serif;}
 .todo-add input:focus{outline:1.5px solid var(--amber);}
 .todo-add button{width:34px; border:none; border-radius:10px; background:var(--amber); color:#111; font-size:16px; font-weight:700; cursor:pointer; transition:transform .12s ease;}
 .todo-add button:active{transform:scale(0.9);}
@@ -96,10 +143,21 @@ body{min-height:100vh; background:radial-gradient(120% 120% at 50% 0%, var(--pag
 .todo-label{flex:1;}
 .todo-del{background:none;border:none;color:var(--muted);font-size:14px;cursor:pointer;padding:0 2px;}
 .todo-del:hover{color:var(--red);}
+.test-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px;}
+.test{display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; background:var(--card-2); border-radius:14px; padding:10px 12px;}
+.test-icon{width:30px;height:30px;border-radius:50%; display:flex;align-items:center;justify-content:center; font-size:11px; font-weight:700; color:#111;}
+.test-name{font-size:12.5px; font-weight:600;}
+.test-meta{font-size:11px; color:var(--muted);}
 .empty-hint{color:var(--muted); font-size:12px; padding:8px 2px;}
 #toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%); background:var(--ink); color:#111; font-size:12.5px; font-weight:600; padding:10px 18px; border-radius:999px; opacity:0; pointer-events:none; transition:opacity .2s ease; z-index:100;}
 #toast.show{opacity:1;}
-@media (max-width:980px){ .grid{grid-template-columns:1fr;} .size-1,.size-2,.size-3{grid-column:1/-1;} .chapter-list{grid-template-columns:1fr;} }
+@media (max-width:980px){
+  .grid{grid-template-columns:1fr;}
+  .size-1,.size-2,.size-3{grid-column:1/-1;}
+  .chapter-list,.ampel-list{grid-template-columns:1fr;}
+  .kpi-row{grid-template-columns:1fr 1fr;}
+  .cost-grid{grid-template-columns:1fr;}
+}
 </style>
 </head>
 <body>
@@ -112,20 +170,87 @@ body{min-height:100vh; background:radial-gradient(120% 120% at 50% 0%, var(--pag
     </div>
   </div>
   <h1 class="headline">DEF-THC-10</h1>
-  <p class="sub">Pektin-basiertes THC-Fruchtgummi · 10 mg THC/Stück · § 8 ApBetrO Defektur · MedCanG</p>
+  <p class="sub">Pektin-basiertes THC-Fruchtgummi · 10 mg THC/Stück · § 8 ApBetrO Defektur · MedCanG — <em>kein BtMVV</em></p>
+  <div class="truth-bar" id="truth-bar" aria-live="polite"></div>
 
   <div class="grid" id="grid">
 
-    <div class="card size-2" id="c-dossier" draggable="true">
+    <div class="card size-3" id="c-bottlenecks" draggable="true">
+      <div class="card-head">
+        <div class="card-head-left"><span class="drag-handle">⠿</span><h2>Bottlenecks</h2></div>
+        <span class="pill">1–3 selbst lösbar · Rest Dritte</span>
+      </div>
+      <ul class="bn-list" id="bn-list"></ul>
+    </div>
+
+    <div class="card size-2" id="c-chargen" draggable="true">
+      <div class="card-head">
+        <div class="card-head-left"><span class="drag-handle">⠿</span><h2>Chargen-Card · Rezeptur &amp; Kosten</h2></div>
+        <span class="pill" id="chargen-pill">umschaltbar</span>
+      </div>
+      <p class="note">Konfiguration und Destillat-Konzentration sind bewusst umschaltbar — solange die verbindliche Variante nicht entschieden ist. <strong>Dossier führt 3,0 g / 400 Netto (440 Puffer)</strong>; letzte 440er-Charge lief auf 3,3 g. 3,0-g-Grundmasse hier aus 3,3-g-Rezeptur abgeleitet (TNC + Säure fest, Rest proportional).</p>
+      <div class="toggle-row">
+        <div class="seg" id="cfg-seg" role="group" aria-label="Konfiguration"></div>
+        <div class="seg" id="coa-seg" role="group" aria-label="Destillat-Konzentration"></div>
+      </div>
+      <div id="drift-warn"></div>
+      <div class="kpi-row" id="kpi-row"></div>
+      <table class="tbl" id="rx-table">
+        <thead>
+          <tr><th>Rohstoff</th><th class="num">Menge</th><th>Hinweis</th></tr>
+        </thead>
+        <tbody id="rx-body"></tbody>
+      </table>
+      <div class="cost-grid" id="cost-grid"></div>
+    </div>
+
+    <div class="card size-1" id="c-label" draggable="true">
+      <div class="card-head">
+        <div class="card-head-left"><span class="drag-handle">⠿</span><h2>Kennzeichnung</h2></div>
+        <span class="pill">Kap. 10 · Tabu</span>
+      </div>
+      <div class="label-preview">
+        <h3>DEF-THC-10 · 10 mg THC</h3>
+        <p>Cannabisarzneimittel nach MedCanG · Defekturarzneimittel § 8 ApBetrO</p>
+        <p class="ok-line">✓ Formulierung ohne BtMVV-Terminologie</p>
+        <p class="bad-line">✗ „Enthält Betäubungsmittel“</p>
+        <p class="bad-line">✗ „BtMVV-pflichtig“</p>
+        <p style="margin-top:10px;font-size:11px;color:var(--muted);">Label-Texte und Dossier Kap. 10 dürfen diese Phrasen nicht führen. Cannabis unter MedCanG ≠ BtMG/BtMVV.</p>
+      </div>
+    </div>
+
+    <div class="card size-2" id="c-materials" draggable="true">
+      <div class="card-head">
+        <div class="card-head-left"><span class="drag-handle">⠿</span><h2>Rohstoff-Board · Ablauf</h2></div>
+        <span class="pill">Bestand / MHD fehlen</span>
+      </div>
+      <ul class="mat-list" id="mat-list"></ul>
+    </div>
+
+    <div class="card size-1" id="c-ampel" draggable="true">
+      <div class="card-head">
+        <div class="card-head-left"><span class="drag-handle">⠿</span><h2>Dokumenten-Ampel</h2></div>
+        <span class="pill">14 Kapitel</span>
+      </div>
+      <p class="note">Versionsstand × Unterschrift — Platzhalter bis die echten Stände vorliegen. Drift-Kapitel (HP, PA, SB, RB-PEKTIN, RB-GLUK, VEV-GLUK) starten gelb.</p>
+      <ul class="ampel-list" id="ampel-list"></ul>
+    </div>
+
+    <div class="card size-1" id="c-dossier" draggable="true">
       <div class="card-head">
         <div class="card-head-left"><span class="drag-handle">⠿</span><h2>Regulatorisches Dossier</h2></div>
-        <span class="pill">14 Kapitel · § 8 ApBetrO</span>
+        <span class="pill">§ 8 ApBetrO</span>
       </div>
       <div class="dossier-progress">
         <div class="dp-bar"><div class="dp-fill" id="dp-fill"></div></div>
         <div class="dp-label" id="dp-label">0 von 14 Kapiteln abgeschlossen</div>
       </div>
       <ul class="chapter-list" id="chapter-list"></ul>
+    </div>
+
+    <div class="card size-1" id="c-tests" draggable="true">
+      <div class="card-head"><div class="card-head-left"><span class="drag-handle">⠿</span><h2>Analytik &amp; Freigabe</h2></div></div>
+      <ul class="test-list" id="test-list"></ul>
     </div>
 
     <div class="card size-1" id="c-todos" draggable="true">
@@ -137,35 +262,295 @@ body{min-height:100vh; background:radial-gradient(120% 120% at 50% 0%, var(--pag
       <ul class="todo-list" id="todo-list"></ul>
     </div>
 
-    <div class="card size-1" id="c-batches" draggable="true">
-      <div class="card-head"><div class="card-head-left"><span class="drag-handle">⠿</span><h2>Chargen</h2></div></div>
-      <ul class="batch-list" id="batch-list"></ul>
-    </div>
-
-    <div class="card size-1" id="c-materials" draggable="true">
-      <div class="card-head"><div class="card-head-left"><span class="drag-handle">⠿</span><h2>Rohstoffe</h2></div></div>
-      <ul class="mat-list" id="mat-list"></ul>
-    </div>
-
-    <div class="card size-1" id="c-tests" draggable="true">
-      <div class="card-head"><div class="card-head-left"><span class="drag-handle">⠿</span><h2>Analytik &amp; Freigabe</h2></div></div>
-      <ul class="test-list" id="test-list"></ul>
-    </div>
-
   </div>
 </div>
 <div id="toast"></div>
 <script>
 (function(){
+'use strict';
+
+/* ── Persistence ── */
 const NS = 'defthc10:';
 const STORAGE_AVAILABLE = typeof window.storage !== 'undefined' && typeof window.storage.get === 'function';
 async function sGet(k){ if(!STORAGE_AVAILABLE) return null; try{ const r = await window.storage.get(NS+k,false); return r?r.value:null; }catch(e){ return null; } }
 async function sSet(k,v){ if(!STORAGE_AVAILABLE) return false; try{ const r = await window.storage.set(NS+k,v,false); return !!r; }catch(e){ console.error(e); return false; } }
 function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._x); t._x=setTimeout(()=>t.classList.remove('show'),1500); }
 function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+function fmt(n,d){ return Number(n).toLocaleString('de-DE',{minimumFractionDigits:d, maximumFractionDigits:d}); }
 const CHECK = '<svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>';
 
-/* Dossier-Kapitel (Status wird gespeichert) */
+/* ── Source of truth (Bottlenecks 1–3) ── */
+const COA_PCT = 88.72;          // Cannamedical CoA — verbindlich
+const DRIFT_PCT = 85.00;        // veraltete Kalkulationsannahme
+const THC_MG_PER_PIECE = 10;
+
+const CONFIGS = {
+  '3.0-440': {
+    id:'3.0-440', label:'3,0 g · 440',
+    pieceG:3.0, pieces:440, netPieces:400,
+    note:'Dossier-führend (3,0 g / 400 Netto, 440 mit Puffer). Grundmasse aus 3,3-g-Rezeptur abgeleitet.',
+    dossierLead:true, derived:true
+  },
+  '3.3-440': {
+    id:'3.3-440', label:'3,3 g · 440',
+    pieceG:3.3, pieces:440, netPieces:400,
+    note:'Letzte bestätigte 440er-Rezeptur. TNC und Säure sind hier Festwerte.',
+    dossierLead:false, derived:false
+  },
+  '3.5-880': {
+    id:'3.5-880', label:'3,5 g · 880',
+    pieceG:3.5, pieces:880, netPieces:800,
+    note:'Dokumenten-Drift-Variante (3,5 g / 800·880) — nur zum Abgleich, nicht freigegeben.',
+    dossierLead:false, derived:true, drift:true
+  }
+};
+
+/* Bestätigte 3,3-g · 440-Charge (Batch-Absolutmengen). Destillat wird aus CoA gerechnet. */
+const BASE = {
+  configId:'3.3-440',
+  fixed: {
+    tnc: 3.0,      // g — Festwert
+    saeure: 26.0   // g — Festwert
+  },
+  scalable: {
+    pektin: 48.0,
+    glukose: 620.0,
+    zucker: 480.0,
+    wasser: 270.0,
+    aroma: 4.5
+  },
+  /* Einkaufspreise €/g — editierbare Annahmen für Kostenblick */
+  prices: {
+    destillat: 12.50,
+    tnc: 0.08,
+    saeure: 0.04,
+    pektin: 0.35,
+    glukose: 0.012,
+    zucker: 0.008,
+    wasser: 0,
+    aroma: 0.90
+  }
+};
+
+let state = {
+  configId: '3.0-440',   // default: dossier-führend, aber nicht als „entschieden“ markiert
+  concPct: COA_PCT,      // default: CoA — Drift 85 % nur zum Sichtbarmachen
+};
+
+function deci(n){ return String(n).replace('.',','); }
+
+function batchRecipe(configId, concPct){
+  const cfg = CONFIGS[configId];
+  const baseCfg = CONFIGS[BASE.configId];
+  const scaleMass = (cfg.pieceG * cfg.pieces) / (baseCfg.pieceG * baseCfg.pieces);
+  const thcMgTotal = THC_MG_PER_PIECE * cfg.pieces;
+  const destillatG = (thcMgTotal / 1000) / (concPct / 100);
+
+  const rows = [
+    {key:'destillat', name:'THC-Destillat (Cannamedical)', g: destillatG, kind:'calc', hint:'aus '+deci(concPct)+' % · Ziel 10 mg/Stück'},
+    {key:'tnc', name:'TNC', g: BASE.fixed.tnc, kind:'fixed', hint:'Festwert aus 3,3-g-Rezeptur'},
+    {key:'saeure', name:'Säure', g: BASE.fixed.saeure, kind:'fixed', hint:'Festwert aus 3,3-g-Rezeptur'},
+    {key:'pektin', name:'Pektin SAG 509', g: BASE.scalable.pektin * scaleMass, kind:'scaled', hint: cfg.derived ? 'proportional skaliert' : 'Basisrezeptur'},
+    {key:'glukose', name:'Glukosesirup', g: BASE.scalable.glukose * scaleMass, kind:'scaled', hint: cfg.derived ? 'proportional skaliert' : 'Basisrezeptur'},
+    {key:'zucker', name:'Zucker', g: BASE.scalable.zucker * scaleMass, kind:'scaled', hint: cfg.derived ? 'proportional skaliert' : 'Basisrezeptur'},
+    {key:'wasser', name:'Wasser', g: BASE.scalable.wasser * scaleMass, kind:'scaled', hint: cfg.derived ? 'proportional skaliert' : 'Basisrezeptur'},
+    {key:'aroma', name:'Aroma', g: BASE.scalable.aroma * scaleMass, kind:'scaled', hint: cfg.derived ? 'proportional skaliert' : 'Basisrezeptur'},
+  ];
+  const massG = rows.reduce((s,r)=>s+r.g,0);
+  const targetMass = cfg.pieceG * cfg.pieces;
+  const cost = rows.reduce((s,r)=>s + r.g * (BASE.prices[r.key]||0), 0);
+  return {cfg, rows, massG, targetMass, destillatG, thcMgTotal, cost, costPerPiece: cost/cfg.pieces, scaleMass};
+}
+
+function persistPrefs(){
+  sSet('prefs', JSON.stringify(state)).then(ok=>{ if(ok) toast('Gespeichert'); });
+}
+
+function renderTruthBar(){
+  const el = document.getElementById('truth-bar');
+  const cfg = CONFIGS[state.configId];
+  const coaOk = Math.abs(state.concPct - COA_PCT) < 0.001;
+  el.innerHTML = `
+    <span class="truth-chip ok">CoA Destillat ${deci(COA_PCT)} %</span>
+    <span class="truth-chip ${coaOk?'ok':'bad'}">${coaOk ? 'Kalkulation = CoA' : '⚠ Kalkulation driftet auf '+deci(state.concPct)+' %'}</span>
+    <span class="truth-chip ${cfg.dossierLead?'ok':'warn'}">${cfg.dossierLead ? 'Ansicht: Dossier 3,0 g / 440' : 'Ansicht: '+cfg.label+' — nicht dossier-führend'}</span>
+    <span class="truth-chip ok">Kennzeichnung: MedCanG · kein BtMVV</span>
+  `;
+}
+
+function renderToggles(){
+  const cfgSeg = document.getElementById('cfg-seg');
+  cfgSeg.innerHTML = '';
+  Object.values(CONFIGS).forEach(c=>{
+    const b = document.createElement('button');
+    b.type='button';
+    b.textContent = c.label;
+    b.className = (state.configId===c.id?'active':'') + (c.drift?' drift':'');
+    b.title = c.note;
+    b.addEventListener('click', ()=>{ state.configId=c.id; persistPrefs(); renderChargen(); renderTruthBar(); });
+    cfgSeg.appendChild(b);
+  });
+
+  const coaSeg = document.getElementById('coa-seg');
+  coaSeg.innerHTML = '';
+  [{pct:COA_PCT, label:deci(COA_PCT)+' % CoA', drift:false},{pct:DRIFT_PCT, label:deci(DRIFT_PCT)+' % Drift', drift:true}].forEach(o=>{
+    const b = document.createElement('button');
+    b.type='button';
+    b.textContent = o.label;
+    b.className = (Math.abs(state.concPct-o.pct)<0.001?'active':'') + (o.drift?' drift':'');
+    b.addEventListener('click', ()=>{ state.concPct=o.pct; persistPrefs(); renderChargen(); renderTruthBar(); });
+    coaSeg.appendChild(b);
+  });
+}
+
+function renderChargen(){
+  renderToggles();
+  const rx = batchRecipe(state.configId, state.concPct);
+  const drift = Math.abs(state.concPct - COA_PCT) > 0.001;
+  const warn = document.getElementById('drift-warn');
+  let html = '';
+  if(drift){
+    html += `<div class="warn-box"><strong>Konzentrationsdrift aktiv.</strong> CoA lautet ${deci(COA_PCT)} %. Mit ${deci(state.concPct)} % wird Destillat überdosiert (mehr Einwaage für dieselben 10 mg). Betrifft Rezeptur, Kosten und Dossier Kap. 3.</div>`;
+  }
+  if(rx.cfg.drift){
+    html += `<div class="warn-box amber"><strong>Konfigurationsdrift-Ansicht.</strong> ${esc(rx.cfg.note)}</div>`;
+  } else if(rx.cfg.derived){
+    html += `<div class="warn-box amber"><strong>Abgeleitete 3,0-g-Zahlen.</strong> Freigegebene Werte aus HP-DEF-THC-10-01 ersetzen diese Hochrechnung, sobald verfügbar. TNC ${fmt(BASE.fixed.tnc,1)} g und Säure ${fmt(BASE.fixed.saeure,1)} g bleiben Festwerte.</div>`;
+  }
+  warn.innerHTML = html;
+
+  document.getElementById('chargen-pill').textContent =
+    rx.cfg.label + ' · ' + deci(state.concPct) + ' %';
+
+  document.getElementById('kpi-row').innerHTML = `
+    <div class="kpi"><div class="kpi-l">Stückmasse</div><div class="kpi-v">${fmt(rx.cfg.pieceG,1)} g</div><div class="kpi-s">${rx.cfg.netPieces} netto / ${rx.cfg.pieces} Puffer</div></div>
+    <div class="kpi"><div class="kpi-l">Destillat</div><div class="kpi-v">${fmt(rx.destillatG,3)} g</div><div class="kpi-s">${fmt(rx.thcMgTotal,0)} mg THC gesamt</div></div>
+    <div class="kpi"><div class="kpi-l">Batch-Soll</div><div class="kpi-v">${fmt(rx.targetMass,0)} g</div><div class="kpi-s">Summe Zeilen ${fmt(rx.massG,1)} g</div></div>
+    <div class="kpi"><div class="kpi-l">Skalierung</div><div class="kpi-v">× ${fmt(rx.scaleMass,3)}</div><div class="kpi-s">vs. 3,3 g · 440 Basis</div></div>
+  `;
+
+  const body = document.getElementById('rx-body');
+  body.innerHTML = '';
+  rx.rows.forEach(r=>{
+    const tr = document.createElement('tr');
+    const kindLabel = r.kind==='fixed' ? 'Festwert' : r.kind==='calc' ? 'aus CoA/Ziel' : 'skaliert';
+    tr.innerHTML = `<td>${esc(r.name)}</td><td class="num ${r.kind}">${fmt(r.g, r.key==='destillat'?3:2)} g</td><td class="${r.kind}">${esc(kindLabel)} · ${esc(r.hint)}</td>`;
+    body.appendChild(tr);
+  });
+
+  document.getElementById('cost-grid').innerHTML = `
+    <div class="cost-box"><div class="l">Materialkosten Charge</div><div class="v">${fmt(rx.cost,2)} €</div></div>
+    <div class="cost-box"><div class="l">Material / Stück</div><div class="v">${fmt(rx.costPerPiece,3)} €</div></div>
+  `;
+}
+
+/* ── Bottlenecks ── */
+const bottlenecks = [
+  {n:1, title:'Konzentrationsdrift Destillat', status:'bad', label:'ungelöst', blocks:'Rezeptur, Kosten, Dossier Kap. 3', meta:'CoA = '+deci(COA_PCT)+' %. Mehrere Kalkulationen laufen noch mit '+deci(DRIFT_PCT)+' %. Dashboard defaultet auf CoA; 85 %-Toggle nur zum Diff.', fixable:true},
+  {n:2, title:'Konfigurationsdrift', status:'bad', label:'ungelöst', blocks:'Dokumentenkonsistenz', meta:'3,0 / 3,3 / 3,5 g und 400 / 440 / 800 / 880 parallel. Umschalter statt Festlegung — verbindliche Variante noch offen.', fixable:true},
+  {n:3, title:'Label enthält BtMVV-Terminologie', status:'bad', label:'Tabu-Verstoß', blocks:'Kennzeichnung, Dossier Kap. 10', meta:'„Enthält Betäubungsmittel“ / „BtMVV-pflichtig“ entfernen. Korrekt: MedCanG · § 8 ApBetrO.', fixable:true},
+  {n:4, title:'Glukosesirup Ph. Eur. ≤ 300 kg', status:'struct', label:'strukturell', blocks:'VEV-GLUK-01 Provisorium', meta:'Kein Lieferant mit ≤ 300 kg Gebinde gefunden.', fixable:false},
+  {n:5, title:'Pektin SAG 509 Pharma-Qualität', status:'offen', label:'Anfrage offen', blocks:'RB-PEKTIN-01', meta:'JRS VIVAPHARM USP einziger Kandidat — SAG-Wert undokumentiert.', fixable:false},
+  {n:6, title:'Analytik ZL / Miraculix', status:'wait', label:'wartend', blocks:'Chargenfreigabe', meta:'Anfragen raus, keine Ergebnisse.', fixable:false},
+  {n:7, title:'PP-AS-THC-01 / RB-THC-01', status:'wait', label:'wartend', blocks:'Dossier Kap. 6', meta:'Cannamedical-Eingangsdokumentation.', fixable:false},
+  {n:8, title:'Maé Innovation Konformität', status:'offen', label:'angefragt', blocks:'Geräte Kap. 11', meta:'EU 1935/2004, LFGB, Ph. Eur. 3.1.9.', fixable:false},
+  {n:9, title:'Dossier-Nachzieharbeiten', status:'offen', label:'mechanisch', blocks:'Anwaltspaket', meta:'HP, PA, SB, RB-PEKTIN, RB-GLUK, VEV-GLUK noch auf alten Zahlen.', fixable:true},
+];
+(function renderBn(){
+  const el = document.getElementById('bn-list');
+  bottlenecks.forEach(b=>{
+    el.insertAdjacentHTML('beforeend', `
+      <li class="bn">
+        <span class="bn-num">#${b.n}</span>
+        <span>
+          <div class="bn-title">${esc(b.title)}</div>
+          <div class="bn-meta">${esc(b.meta)}${b.fixable?' · selbst lösbar':''}</div>
+        </span>
+        <span class="bn-fix">
+          <span class="status-pill ${b.status}">${esc(b.label)}</span>
+          <span class="bn-blocks">${esc(b.blocks)}</span>
+        </span>
+      </li>`);
+  });
+})();
+
+/* ── Rohstoff-Board ── */
+const mats = [
+  {
+    name:'THC-Destillat · Cannamedical',
+    meta:'Charge CKSI26E8503GE · CoA '+deci(COA_PCT)+' % THC · EU-GMP. PP-AS-THC-01 / RB-THC-01 Eingangsdoku ausstehend.',
+    status:'wait', label:'Kap. 6 wartend',
+    tags:['CoA '+deci(COA_PCT)+' %','ok:EU-GMP','miss:MHD fehlt','miss:Bestand fehlt']
+  },
+  {
+    name:'Pektin Classic CS 509 / VIVAPHARM',
+    meta:'Herbstreith & Fox via Dr. Behr (Non-GMP). Pharma-Kandidat JRS VIVAPHARM USP — SAG-Wert undokumentiert (RB-PEKTIN-01).',
+    status:'offen', label:'Anfrage offen',
+    tags:['miss:SAG undok.','miss:Bestand fehlt','Non-GMP Ist']
+  },
+  {
+    name:'Glukosesirup · Stobitose / Ph. Eur.',
+    meta:'Stockmeier Food Stobitose 4268 vegan. Ph.-Eur.-Pfad: kein ≤ 300 kg Gebinde — VEV-GLUK-01 Dauerprovisorium. Werksbescheinigung 28.05.2026.',
+    status:'struct', label:'Provisorium',
+    tags:['miss:MHD fehlt','miss:≤300 kg','VEV-GLUK-01']
+  },
+  {
+    name:'Silikonformen · Maé Innovation',
+    meta:'Konformitätserklärung angefragt: EU 1935/2004, LFGB, Ph. Eur. 3.1.9 → Geräte-Kapitel 11.',
+    status:'offen', label:'angefragt',
+    tags:['Kap. 11','EU 1935/2004']
+  },
+];
+(function renderMats(){
+  const ml = document.getElementById('mat-list');
+  mats.forEach(m=>{
+    const tags = m.tags.map(t=>{
+      const cls = t.startsWith('miss:') ? 'miss' : t.startsWith('ok:') ? 'ok' : '';
+      const text = t.replace(/^(miss|ok):/,'');
+      return `<span class="tag ${cls}">${esc(text)}</span>`;
+    }).join('');
+    ml.insertAdjacentHTML('beforeend', `
+      <li class="mat">
+        <span>
+          <div class="mat-name">${esc(m.name)}</div>
+          <div class="mat-meta">${esc(m.meta)}</div>
+          <div class="mat-tags">${tags}</div>
+        </span>
+        <span class="status-pill ${m.status}">${esc(m.label)}</span>
+      </li>`);
+  });
+})();
+
+/* ── Dokumenten-Ampel ── */
+const ampelChapters = [
+  {num:1, title:'Produktbeschreibung', light:'yellow', ver:'v?—alt?'},
+  {num:2, title:'Rezeptur & Zusammensetzung', light:'red', ver:'Drift 85%/Config'},
+  {num:3, title:'Herstellungsprotokoll (HP)', light:'red', ver:'Nachzug'},
+  {num:4, title:'Prüfanweisungen (PA)', light:'yellow', ver:'Nachzug'},
+  {num:5, title:'Stabilitätsbegründung (SB)', light:'yellow', ver:'Nachzug'},
+  {num:6, title:'Risikobewertung Hilfsstoffe', light:'yellow', ver:'RB-PEKTIN/GLUK'},
+  {num:7, title:'Lieferantenqualifizierung', light:'yellow', ver:'VEV-GLUK'},
+  {num:8, title:'Kennzeichnung § 14 ApBetrO', light:'red', ver:'BtMVV-Tabu'},
+  {num:9, title:'Plausibilität & Dosierung', light:'yellow', ver:'an Config'},
+  {num:10, title:'Hygiene & Reinigung', light:'green', ver:'ok?'},
+  {num:11, title:'Chargendokumentation / Geräte', light:'yellow', ver:'Maé offen'},
+  {num:12, title:'Freigabeverfahren', light:'yellow', ver:'ZL/MX wartend'},
+  {num:13, title:'Marktbewertung', light:'green', ver:'ok?'},
+  {num:14, title:'Anlagen & Nachweise', light:'yellow', ver:'Kap. 6 Doku'},
+];
+(function renderAmpel(){
+  const el = document.getElementById('ampel-list');
+  ampelChapters.forEach(c=>{
+    el.insertAdjacentHTML('beforeend', `
+      <li class="ampel">
+        <span class="dot ${c.light}" title="${c.light}"></span>
+        <span><strong>K${String(c.num).padStart(2,'0')}</strong> ${esc(c.title)}</span>
+        <span class="ampel-meta">${esc(c.ver)}</span>
+      </li>`);
+  });
+})();
+
+/* ── Dossier checklist ── */
 let chapters = [
   'Produktbeschreibung','Rezeptur & Zusammensetzung','Herstellungsprotokoll','Prüfanweisungen',
   'Stabilitätsbegründung','Risikobewertung Hilfsstoffe','Lieferantenqualifizierung','Kennzeichnung § 14 ApBetrO',
@@ -195,57 +580,31 @@ function renderChapters(){
 }
 renderChapters();
 
-/* Chargen */
-const batches = [
-  {name:'3,0 g Konfiguration', detail:'10 mg THC/Stück · 440 Stück gepuffert · Rezeptur validiert', status:'valid', label:'Validiert'},
-  {name:'3,3 g Konfiguration', detail:'10 mg THC/Stück · 440 Stück gepuffert · Rezeptur validiert', status:'valid', label:'Validiert'},
-  {name:'Nächste Defektur-Charge', detail:'Termin offen · Formen-Sourcing läuft (Maé Innovation)', status:'offen', label:'Geplant'},
-];
-const bl = document.getElementById('batch-list');
-batches.forEach(b=>{
-  bl.insertAdjacentHTML('beforeend', `
-    <li class="batch">
-      <div class="batch-top"><span class="batch-name">${esc(b.name)}</span><span class="status-pill ${b.status}">${b.label}</span></div>
-      <div class="batch-detail">${esc(b.detail)}</div>
-    </li>`);
-});
-
-/* Rohstoffe */
-const mats = [
-  {name:'Pektin Classic CS 509', meta:'Herbstreith & Fox via Dr. Behr · kein §13-AMG-Lieferant EU-weit — Risikobewertung dokumentiert', status:'dev', label:'Non-GMP'},
-  {name:'Stobitose 4268 Glukosesirup', meta:'Stockmeier Food · vegan bestätigt', status:'dev', label:'Non-GMP'},
-  {name:'THC-Destillat', meta:'Cannamedical · CKSI26E8503GE · 88,72% THC', status:'valid', label:'EU-GMP'},
-  {name:'Glukosesirup DE40 (pharm.)', meta:'TS ~80% · Defektur-Begründung § 6 Abs. 3 ApBetrO', status:'dev', label:'Dokumentiert'},
-];
-const ml = document.getElementById('mat-list');
-mats.forEach(m=>{
-  ml.insertAdjacentHTML('beforeend', `
-    <li class="mat">
-      <span><div class="mat-name">${esc(m.name)}</div><div class="mat-meta">${esc(m.meta)}</div></span>
-      <span class="status-pill ${m.status}">${m.label}</span>
-    </li>`);
-});
-
-/* Analytik */
+/* ── Analytik ── */
 const tests = [
-  {name:'ZL', meta:'Externe HPLC-Prüfung · Chargenfreigabe', color:'var(--lime)', icon:'ZL'},
-  {name:'Miraculix', meta:'Externe HPLC-Prüfung · Chargenfreigabe', color:'var(--lime)', icon:'MX'},
-  {name:'Jürgen Meins (Labor)', meta:'Methodenentwicklung · Kontakt offen', color:'var(--orange)', icon:'JM'},
+  {name:'ZL', meta:'Externe HPLC · Anfrage raus · Ergebnis offen', color:'var(--orange)', icon:'ZL', status:'wait', label:'wartend'},
+  {name:'Miraculix', meta:'Externe HPLC · Anfrage raus · Ergebnis offen', color:'var(--orange)', icon:'MX', status:'wait', label:'wartend'},
+  {name:'Jürgen Meins (Labor)', meta:'Methodenentwicklung · Kontakt offen', color:'var(--orange)', icon:'JM', status:'offen', label:'offen'},
 ];
-const tl = document.getElementById('test-list');
-tests.forEach(t=>{
-  tl.insertAdjacentHTML('beforeend', `
-    <li class="test">
-      <span class="test-icon" style="background:${t.color}">${t.icon}</span>
-      <span><div class="test-name">${esc(t.name)}</div><div class="test-meta">${esc(t.meta)}</div></span>
-    </li>`);
-});
+(function(){
+  const tl = document.getElementById('test-list');
+  tests.forEach(t=>{
+    tl.insertAdjacentHTML('beforeend', `
+      <li class="test">
+        <span class="test-icon" style="background:${t.color}">${t.icon}</span>
+        <span><div class="test-name">${esc(t.name)}</div><div class="test-meta">${esc(t.meta)}</div></span>
+        <span class="status-pill ${t.status}">${esc(t.label)}</span>
+      </li>`);
+  });
+})();
 
-/* Todos */
+/* ── Todos ── */
 let todos = [
-  {id:1, text:'Silikonformen-Anfrage Maé Innovation nachfassen', done:false},
-  {id:2, text:'Stabilitätsdaten nächste Messung einplanen', done:false},
-  {id:3, text:'Etiketten-Template final gegen ZebraDesigner testen', done:false},
+  {id:1, text:'Alle Kalkulationen auf CoA '+deci(COA_PCT)+' % umstellen (nicht '+deci(DRIFT_PCT)+' %)', done:false},
+  {id:2, text:'Verbindliche Konfiguration entscheiden (Dossier 3,0 g vs. letzte 3,3 g)', done:false},
+  {id:3, text:'BtMVV-Formulierungen aus Label + Kap. 10 streichen', done:false},
+  {id:4, text:'HP/PA/SB/RB-PEKTIN/RB-GLUK/VEV-GLUK auf neue Zahlen nachziehen', done:false},
+  {id:5, text:'Bestandsmengen + MHD Destillat/Glukose erfassen', done:false},
 ];
 let idc = 100;
 function renderTodos(){
@@ -255,21 +614,21 @@ function renderTodos(){
     const li = document.createElement('li');
     li.className = 'todo-item' + (t.done?' done':'');
     li.innerHTML = `<span class="dot-check">${CHECK}</span><span class="todo-label">${esc(t.text)}</span><button type="button" class="todo-del">✕</button>`;
-    const toggle = ()=>{ t.done=!t.done; li.classList.toggle('done',t.done); persist(); };
+    const toggle = ()=>{ t.done=!t.done; li.classList.toggle('done',t.done); persistTodos(); };
     li.querySelector('.dot-check').addEventListener('click', toggle);
     li.querySelector('.todo-label').addEventListener('click', toggle);
-    li.querySelector('.todo-del').addEventListener('click', e=>{ e.stopPropagation(); todos=todos.filter(x=>x.id!==t.id); renderTodos(); persist(); });
+    li.querySelector('.todo-del').addEventListener('click', e=>{ e.stopPropagation(); todos=todos.filter(x=>x.id!==t.id); renderTodos(); persistTodos(); });
     list.appendChild(li);
   });
 }
-function persist(){ sSet('todos', JSON.stringify(todos)).then(ok=>{ if(ok) toast('Gespeichert'); }); }
+function persistTodos(){ sSet('todos', JSON.stringify(todos)).then(ok=>{ if(ok) toast('Gespeichert'); }); }
 document.getElementById('todo-form').addEventListener('submit', e=>{
   e.preventDefault();
   const i = document.getElementById('todo-input'); const v = i.value.trim(); if(!v) return;
-  todos.unshift({id:idc++, text:v, done:false}); i.value=''; renderTodos(); persist();
+  todos.unshift({id:idc++, text:v, done:false}); i.value=''; renderTodos(); persistTodos();
 });
 
-/* Karten-Drag&Drop */
+/* ── Drag & Drop ── */
 const grid = document.getElementById('grid');
 let dragId = null;
 function afterEl(y){
@@ -291,13 +650,21 @@ grid.addEventListener('dragover', e=>{
   if(a==null) grid.appendChild(d); else if(a!==d) grid.insertBefore(d,a);
 });
 
-/* Init */
+/* ── Init ── */
 async function init(){
   renderTodos();
-  const [st, sc, sl] = await Promise.all([sGet('todos'), sGet('chapters'), sGet('layout')]);
+  renderChargen();
+  renderTruthBar();
+  const [st, sc, sl, sp] = await Promise.all([sGet('todos'), sGet('chapters'), sGet('layout'), sGet('prefs')]);
   if(st){ try{ const p=JSON.parse(st); if(Array.isArray(p)){ todos=p; idc=Math.max(100,...todos.map(t=>t.id||0))+1; renderTodos(); } }catch(e){} }
   if(sc){ try{ const p=JSON.parse(sc); if(Array.isArray(p) && p.length===chapters.length){ chapters=p; renderChapters(); } }catch(e){} }
   if(sl){ try{ const order=JSON.parse(sl); if(Array.isArray(order)){ order.forEach(id=>{ const el=document.getElementById(id); if(el) grid.appendChild(el); }); } }catch(e){} }
+  if(sp){ try{
+    const p=JSON.parse(sp);
+    if(p && CONFIGS[p.configId]) state.configId=p.configId;
+    if(p && (Math.abs(p.concPct-COA_PCT)<0.001 || Math.abs(p.concPct-DRIFT_PCT)<0.001)) state.concPct=p.concPct;
+    renderChargen(); renderTruthBar();
+  }catch(e){} }
 }
 init();
 })();
