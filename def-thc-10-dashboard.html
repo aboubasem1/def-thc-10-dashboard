@@ -276,7 +276,13 @@ async function sGet(k){ if(!STORAGE_AVAILABLE) return null; try{ const r = await
 async function sSet(k,v){ if(!STORAGE_AVAILABLE) return false; try{ const r = await window.storage.set(NS+k,v,false); return !!r; }catch(e){ console.error(e); return false; } }
 function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._x); t._x=setTimeout(()=>t.classList.remove('show'),1500); }
 function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
-function fmt(n,d){ return Number(n).toLocaleString('de-DE',{minimumFractionDigits:d, maximumFractionDigits:d}); }
+function fmt(n,d){
+  return Number(n).toLocaleString('de-DE',{
+    minimumFractionDigits:d,
+    maximumFractionDigits:d,
+    useGrouping:false
+  });
+}
 const CHECK = '<svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>';
 
 /* ── Source of truth (Bottlenecks 1–3) ── */
