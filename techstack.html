@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CannDirekt · Tech-Stack</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+:root{
+  --bg1:#D9E8E2; --bg2:#F0F6F3;
+  --panel:#121816; --card:#1A211E; --card-2:#222B27; --stroke:#2E3A35;
+  --ink:#F5F7F6; --muted:#93A39B;
+  --accent:#6FCF97; --amber:#E8C46A; --orange:#E07A3D; --red:#E06B5C; --chip:#EEF2F0;
+}
+*{box-sizing:border-box;} html,body{margin:0;padding:0;}
+body{
+  min-height:100vh;
+  background:radial-gradient(120% 120% at 50% 0%, var(--bg2) 0%, var(--bg1) 100%);
+  font-family:'IBM Plex Sans',sans-serif;
+  color:var(--ink);
+  padding:28px 16px 48px;
+}
+.frame{
+  max-width:1100px; margin:0 auto;
+  background:var(--panel); border-radius:28px;
+  padding:28px 30px 32px;
+  box-shadow:0 28px 60px rgba(20,40,30,0.22);
+}
+.top{
+  display:flex; flex-wrap:wrap; gap:14px;
+  align-items:center; justify-content:space-between;
+  margin-bottom:22px;
+}
+.brand{display:flex; align-items:center; gap:12px;}
+.logo{
+  width:42px; height:42px; border-radius:50%;
+  background:var(--accent); color:#102018;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:12px;
+}
+.nav-links{display:flex; flex-wrap:wrap; gap:8px;}
+.nav-links a{
+  text-decoration:none; color:var(--muted);
+  font-size:12px; padding:7px 11px; border-radius:999px;
+  background:var(--card-2); border:1px solid var(--stroke);
+}
+.nav-links a:hover{color:var(--ink); border-color:#3E4D46;}
+.nav-links a.active{background:var(--accent); color:#102018; border-color:transparent; font-weight:600;}
+
+h1{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(26px,4vw,34px); font-weight:700;
+  letter-spacing:0.3px; text-transform:uppercase;
+  margin:0 0 6px;
+}
+.lead{color:var(--muted); font-size:14px; line-height:1.5; margin:0 0 18px; max-width:62ch;}
+
+.view-bar{
+  display:flex; flex-wrap:wrap; gap:12px;
+  align-items:center; justify-content:space-between;
+  margin-bottom:22px;
+}
+.seg{
+  display:inline-flex; background:var(--card-2);
+  border:1px solid var(--stroke); border-radius:14px; padding:4px;
+}
+.seg button{
+  appearance:none; border:0; background:transparent;
+  color:var(--muted); cursor:pointer;
+  font-family:'IBM Plex Sans',sans-serif;
+  font-size:13px; font-weight:600;
+  padding:9px 14px; border-radius:10px;
+}
+.seg button.active{background:var(--accent); color:#102018;}
+.hint{
+  font-size:12px; color:var(--muted); max-width:42ch; line-height:1.4;
+}
+
+.grid{display:grid; grid-template-columns:repeat(2,1fr); gap:14px;}
+.card{
+  background:var(--card); border:1px solid var(--stroke);
+  border-radius:18px; padding:16px 16px 14px;
+}
+.card.wide{grid-column:1 / -1;}
+.card h2{
+  margin:0 0 10px;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:13px; letter-spacing:0.5px; text-transform:uppercase;
+}
+.card p{margin:0; color:var(--muted); font-size:13.5px; line-height:1.55;}
+.card p + p{margin-top:8px;}
+
+.list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px;}
+.list li{
+  display:grid; grid-template-columns:120px 1fr; gap:10px;
+  background:var(--card-2); border-radius:12px; padding:10px 12px;
+  font-size:13px;
+}
+.list .k{font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--accent);}
+.list .v{color:var(--ink); line-height:1.4;}
+.list .v small{display:block; color:var(--muted); margin-top:2px; font-size:12px;}
+
+.tbl{width:100%; border-collapse:collapse; font-size:13px;}
+.tbl th{
+  text-align:left; color:var(--muted); font-weight:500;
+  font-size:11px; text-transform:uppercase; letter-spacing:0.4px;
+  padding:0 10px 8px 0;
+}
+.tbl td{
+  padding:9px 10px 9px 0; border-top:1px solid var(--stroke);
+  vertical-align:top; line-height:1.4;
+}
+.tbl code, .mono{
+  font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--amber);
+}
+
+.flow{
+  display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+}
+.flow .step{
+  background:var(--card-2); border-radius:12px; padding:10px 12px;
+  font-size:13px; font-weight:600;
+}
+.flow .arrow{color:var(--muted); font-size:16px;}
+.flow .step small{display:block; font-weight:500; color:var(--muted); font-size:11.5px; margin-top:3px;}
+
+.pill{
+  display:inline-block; font-size:10.5px; font-family:'IBM Plex Mono',monospace;
+  padding:3px 8px; border-radius:999px; background:var(--card-2); color:var(--muted);
+}
+.note{
+  margin-top:10px; padding:10px 12px; border-radius:12px;
+  background:rgba(111,207,151,0.08); border:1px solid rgba(111,207,151,0.25);
+  color:#C9EBD7; font-size:12.5px; line-height:1.45;
+}
+.warn{
+  margin-top:10px; padding:10px 12px; border-radius:12px;
+  background:rgba(224,122,61,0.1); border:1px solid rgba(224,122,61,0.3);
+  color:#F0C7A6; font-size:12.5px; line-height:1.45;
+}
+
+[data-view="simple"] .only-tech{display:none !important;}
+[data-view="tech"] .only-simple{display:none !important;}
+
+@media (max-width:820px){
+  .grid{grid-template-columns:1fr;}
+  .list li{grid-template-columns:1fr;}
+  .frame{padding:22px 18px 26px;}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important;}
+}
+</style>
+</head>
+<body>
+<div class="frame" id="app" data-view="simple">
+  <div class="top">
+    <div class="brand">
+      <div class="logo">OPS</div>
+      <div class="nav-links">
+        <a class="active" href="techstack.html">Tech-Stack</a>
+        <a href="def-thc-10-dashboard.html">DEF-THC-10</a>
+      </div>
+    </div>
+  </div>
+
+  <h1>Ops Platform · Tech-Stack</h1>
+  <p class="lead only-simple">Kurzüberblick: womit die CannDirekt Ops Platform gebaut ist, wo Staging und Produktion laufen, und was für Apotheke / QA relevant ist — ohne Entwickler-Jargon.</p>
+  <p class="lead only-tech">Architektur- und Betriebsüberblick: Stack, Umgebungen, Branch-Flow, Docs-Generatoren und Compliance-Anbindung. Quelle: interne Ops-Platform-Dokumentation.</p>
+
+  <div class="view-bar">
+    <div class="seg" role="group" aria-label="Ansicht">
+      <button type="button" id="btn-simple" class="active">Einfach</button>
+      <button type="button" id="btn-tech">Technisch</button>
+    </div>
+    <div class="hint only-simple">Für Mitarbeiter, Apotheke und QA — Fokus auf Nutzen und Orte.</div>
+    <div class="hint only-tech">Für Entwickler und DevOps — Fokus auf Komponenten und Deploy.</div>
+  </div>
+
+  <div class="grid">
+
+    <div class="card">
+      <h2>Was ist das?</h2>
+      <p class="only-simple">Die <strong style="color:var(--ink)">Ops Platform</strong> ist die interne Betriebssoftware von CannDirekt: Bestellungen, Lieferungen, Einkauf, Defektur und Protokolle an einem Ort — mit Login und Nachvollziehbarkeit.</p>
+      <p class="only-tech">Interne Betriebsplattform: React-SPA + FastAPI-API, Keycloak-Auth, PostgreSQL/Redis/Celery, Caddy-Proxy. Doku als MkDocs Material, CI/CD über GitHub Actions → GHCR → VPS.</p>
+    </div>
+
+    <div class="card">
+      <h2>Für wen?</h2>
+      <ul class="list">
+        <li><span class="k">Mitarbeiter</span><span class="v">Tägliche Workflows<small class="only-tech">Benutzerhandbuch · frontend</small></span></li>
+        <li><span class="k">Entwickler</span><span class="v">API &amp; Features<small class="only-tech">OpenAPI · FastAPI · React/Vite</small></span></li>
+        <li><span class="k">DevOps</span><span class="v">Betrieb &amp; Deploy<small class="only-tech">Docker · Caddy · GH Actions</small></span></li>
+        <li><span class="k">Apotheke / QA</span><span class="v">Signatur &amp; Audit<small class="only-tech">Paperless.io · Audit-Log · ApBetrO</small></span></li>
+      </ul>
+    </div>
+
+    <div class="card wide">
+      <h2>Bausteine</h2>
+      <ul class="list only-simple">
+        <li><span class="k">Oberfläche</span><span class="v">Die Website, in der ihr arbeitet</span></li>
+        <li><span class="k">Schnittstelle</span><span class="v">Verbindet Oberfläche mit Daten und Automatisierung</span></li>
+        <li><span class="k">Login</span><span class="v">Zentrale Anmeldung (Keycloak)</span></li>
+        <li><span class="k">Daten &amp; Jobs</span><span class="v">Speichert Informationen und führt Hintergrundaufgaben aus</span></li>
+        <li><span class="k">Absicherung</span><span class="v">Verschlüsselte Verbindungen und Routing</span></li>
+        <li><span class="k">Doku</span><span class="v">Handbuch, API- und Compliance-Seiten — bei jedem Merge auf main aktualisiert</span></li>
+      </ul>
+      <ul class="list only-tech">
+        <li><span class="k">Frontend</span><span class="v">React + TypeScript + Vite <small>nginx in Docker</small></span></li>
+        <li><span class="k">Backend</span><span class="v">FastAPI + PostgreSQL + Redis + Celery</span></li>
+        <li><span class="k">Auth</span><span class="v">Keycloak (self-hosted) · JWT Bearer</span></li>
+        <li><span class="k">Proxy</span><span class="v">Caddy (TLS + Routing)</span></li>
+        <li><span class="k">CI/CD</span><span class="v">GitHub Actions → GHCR → VPS via SSH</span></li>
+        <li><span class="k">Docs</span><span class="v">MkDocs Material (statisch, nginx)</span></li>
+      </ul>
+    </div>
+
+    <div class="card wide">
+      <h2>Umgebungen</h2>
+      <p class="only-simple" style="margin-bottom:10px;">Zwei Welten: <strong style="color:var(--ink)">Staging</strong> zum Testen, <strong style="color:var(--ink)">Production</strong> für den echten Betrieb.</p>
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>Umgebung</th>
+            <th class="only-simple">App</th>
+            <th class="only-tech">Frontend</th>
+            <th class="only-tech">API</th>
+            <th class="only-tech">Auth</th>
+            <th>Doku</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Staging</strong><br><span class="pill">Test</span></td>
+            <td class="only-simple"><span class="mono">staging.ops.canndirekt.de</span></td>
+            <td class="only-tech"><span class="mono">staging.ops…</span></td>
+            <td class="only-tech"><span class="mono">staging.api…</span></td>
+            <td class="only-tech"><span class="mono">staging.auth…</span></td>
+            <td><span class="mono">staging.docs.ops…</span></td>
+          </tr>
+          <tr>
+            <td><strong>Production</strong><br><span class="pill">Live</span></td>
+            <td class="only-simple"><span class="mono">ops.canndirekt.de</span></td>
+            <td class="only-tech"><span class="mono">ops.canndirekt.de</span></td>
+            <td class="only-tech"><span class="mono">api.canndirekt.de</span></td>
+            <td class="only-tech"><span class="mono">auth.canndirekt.de</span></td>
+            <td><span class="mono">docs.ops.canndirekt.de</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="note only-simple">Staging darf ruhig „kaputtgespielt“ werden. Production ist der Alltag — Änderungen kommen erst nach Freigabe.</div>
+      <div class="warn only-tech">Beide Umgebungen sprechen die live Hublify-API. Staging: <code>HUBLIFY_WRITE_MODE=dryrun</code> — Schreibaufrufe werden nur protokolliert.</div>
+    </div>
+
+    <div class="card wide">
+      <h2 class="only-simple">Wie kommt Neues online?</h2>
+      <h2 class="only-tech">Git-Branches &amp; Deploy</h2>
+      <div class="flow only-simple">
+        <div class="step">Idee / Fix<small>Feature-Zweig</small></div>
+        <div class="arrow">→</div>
+        <div class="step">Staging<small>automatisch testen</small></div>
+        <div class="arrow">→</div>
+        <div class="step">Freigabe<small>auf main</small></div>
+        <div class="arrow">→</div>
+        <div class="step">Production<small>Live-System</small></div>
+      </div>
+      <div class="flow only-tech">
+        <div class="step">feature/*</div>
+        <div class="arrow">→</div>
+        <div class="step">staging<small>auto deploy</small></div>
+        <div class="arrow">→</div>
+        <div class="step">main<small>manuelle Freigabe → prod</small></div>
+        <div class="arrow">→</div>
+        <div class="step">docs<small>auto build/deploy</small></div>
+      </div>
+      <p class="only-tech" style="margin-top:12px;"><span class="mono">feature/* → staging → main</span> · Push staging = Auto-Staging-Deploy · Push main = manuelle Prod-Freigabe + Auto-Docs.</p>
+    </div>
+
+    <div class="card">
+      <h2>Dokumentation</h2>
+      <ul class="list only-simple">
+        <li><span class="k">Handbuch</span><span class="v">Schritt-für-Schritt für den Alltag</span></li>
+        <li><span class="k">API</span><span class="v">Für Integrationen &amp; Entwickler</span></li>
+        <li><span class="k">Betrieb</span><span class="v">Server, Deploy, Einstellungen</span></li>
+        <li><span class="k">Compliance</span><span class="v">Signatur, Logs, Audit</span></li>
+      </ul>
+      <ul class="list only-tech">
+        <li><span class="k">API Ref</span><span class="v">aus FastAPI OpenAPI</span></li>
+        <li><span class="k">Rechte</span><span class="v">aus <span class="mono">frontend/src/auth.ts</span></span></li>
+        <li><span class="k">Routen</span><span class="v">aus <span class="mono">Layout.tsx</span></span></li>
+        <li><span class="k">Audit</span><span class="v">Backend-Route-Analyse</span></li>
+        <li><span class="k">Env</span><span class="v">aus <span class="mono">infra/.env.*.example</span></span></li>
+      </ul>
+      <div class="note only-tech">Benutzerhandbuch-Seiten haben <code>code_refs</code> im Frontmatter — CI warnt, wenn Code ohne Doku-Update geändert wird.</div>
+    </div>
+
+    <div class="card">
+      <h2>Compliance</h2>
+      <p class="only-simple">Wichtige Belege (z. B. Herstellungs- und Abfüllprotokolle) werden digital signiert und bleiben nachvollziehbar. Details immer mit dem verantwortlichen Apotheker abstimmen.</p>
+      <ul class="list only-tech">
+        <li><span class="k">Signatur</span><span class="v">Paperless.io · Rollen/Allowlist in Admin</span></li>
+        <li><span class="k">Audit</span><span class="v">Mutierende API-Aktionen → Audit-Log</span></li>
+        <li><span class="k">UI</span><span class="v">Protokoll unter <span class="mono">/logs</span></span></li>
+        <li><span class="k">Fristen</span><span class="v">HP/Abfüllung/Abschreibung 5 Jahre (ApBetrO)</span></li>
+      </ul>
+      <div class="warn">Diese Übersicht ersetzt keine Rechtsberatung.</div>
+    </div>
+
+    <div class="card wide">
+      <h2>Repo-Struktur <span class="pill only-tech">ops-platform/</span></h2>
+      <ul class="list only-simple">
+        <li><span class="k">backend</span><span class="v">Server-Logik und API</span></li>
+        <li><span class="k">frontend</span><span class="v">Benutzeroberfläche</span></li>
+        <li><span class="k">infra</span><span class="v">Betrieb (Docker, Proxy, Umgebungen)</span></li>
+        <li><span class="k">docs</span><span class="v">Dokumentations-Texte</span></li>
+      </ul>
+      <ul class="list only-tech">
+        <li><span class="k">backend/</span><span class="v">FastAPI API</span></li>
+        <li><span class="k">frontend/</span><span class="v">React SPA</span></li>
+        <li><span class="k">infra/</span><span class="v">Docker Compose, Caddy, Env-Templates</span></li>
+        <li><span class="k">docs/</span><span class="v">MkDocs Quelltexte</span></li>
+        <li><span class="k">scripts/docs/</span><span class="v">Doc-Generatoren</span></li>
+        <li><span class="k">mkdocs.yml</span><span class="v">Docs-Konfiguration</span></li>
+      </ul>
+    </div>
+
+    <div class="card wide">
+      <h2>Bezug DEF-THC-10</h2>
+      <p class="only-simple">Das DEF-THC-10-Dashboard begleitet die Defektur-Dokumentation (Rezeptur, Chargen, Rohstoffe, Bottlenecks). Die Ops Platform ist das größere Betriebssystem drumherum — inkl. Domäne <strong style="color:var(--ink)">abc-defektur</strong> in der API.</p>
+      <p class="only-tech">DEF-THC-10 ist ein eigenständiges Tracking-HTML für Dossier-/Rezepturkonsistenz. In der Ops-API sind Defektur-Themen u. a. unter Tag <code>abc-defektur</code> gruppiert. Auth: JWT Bearer; Ausnahmen: <code>/health</code>, Webhooks (Shared Secret), Print-Agent (<code>X-Agent-Secret</code>).</p>
+      <p style="margin-top:10px;"><a class="nav-links" href="def-thc-10-dashboard.html" style="display:inline-flex;"><span style="text-decoration:none;color:#102018;background:var(--accent);font-size:12px;font-weight:600;padding:8px 12px;border-radius:999px;">Zum DEF-THC-10 Dashboard</span></a></p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var app = document.getElementById('app');
+  var btnSimple = document.getElementById('btn-simple');
+  var btnTech = document.getElementById('btn-tech');
+  var KEY = 'ops-techstack-view';
+  var storageOk = typeof window.storage !== 'undefined' && typeof window.storage.get === 'function';
+
+  function apply(view) {
+    if (view !== 'simple' && view !== 'tech') view = 'simple';
+    app.setAttribute('data-view', view);
+    btnSimple.classList.toggle('active', view === 'simple');
+    btnTech.classList.toggle('active', view === 'tech');
+    btnSimple.setAttribute('aria-pressed', view === 'simple' ? 'true' : 'false');
+    btnTech.setAttribute('aria-pressed', view === 'tech' ? 'true' : 'false');
+    try { localStorage.setItem(KEY, view); } catch (e) {}
+    if (storageOk) {
+      try { window.storage.set('defthc10:' + KEY, view, false); } catch (e) {}
+    }
+  }
+
+  function load() {
+    var v = null;
+    try { v = localStorage.getItem(KEY); } catch (e) {}
+    if (v === 'simple' || v === 'tech') { apply(v); return; }
+    if (storageOk) {
+      window.storage.get('defthc10:' + KEY, false).then(function (r) {
+        if (r && (r.value === 'simple' || r.value === 'tech')) apply(r.value);
+        else apply('simple');
+      }).catch(function () { apply('simple'); });
+      return;
+    }
+    apply('simple');
+  }
+
+  btnSimple.addEventListener('click', function () { apply('simple'); });
+  btnTech.addEventListener('click', function () { apply('tech'); });
+  load();
+})();
+</script>
+</body>
+</html>
