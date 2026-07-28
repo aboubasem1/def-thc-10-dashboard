@@ -2,7 +2,11 @@
 
 ## Cursor Cloud specific instructions
 
-This repository is a single, self-contained static HTML dashboard: `def-thc-10-dashboard.html` (a German-language "DEF-THC-10" pharmacy-compounding tracker). There is no package manager, no build step, and no automated lint/test/build tooling.
+This repository is a small set of self-contained static HTML pages (no package manager, no build step, no automated lint/test/build tooling):
+
+- `def-thc-10-dashboard.html` — DEF-THC-10 pharmacy-compounding tracker
+- `techstack.html` — CannDirekt Ops Platform tech-stack overview with Einfach/Technisch view switch
+- `index.html` — redirects to `techstack.html`
 
 ### Running the app (development)
 
@@ -10,10 +14,11 @@ Serve the repo root with any static file server and open the HTML page, e.g.:
 
 ```bash
 python3 -m http.server 8000
+# open http://localhost:8000/techstack.html
 # open http://localhost:8000/def-thc-10-dashboard.html
 ```
 
-Opening the file directly via `file://` also works. Editing is done by modifying the inline `<style>`/`<script>` in the single HTML file.
+Opening files directly via `file://` also works. Editing is done by modifying the inline `<style>`/`<script>` in each HTML file.
 
 ### Source-of-truth defaults (consistency)
 
