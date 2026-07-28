@@ -33,3 +33,5 @@ Opening files directly via `file://` also works. Editing is done by modifying th
 - Google Fonts are loaded from a CDN (`fonts.googleapis.com`). Without internet the layout still works using fallback system fonts.
 - There are no databases, backend APIs, or auxiliary services.
 - Bestandsmengen and MHD for Destillat/Glukosesirup are not captured yet — Rohstoff-Board marks them as missing.
+- Dashboard view switch (`Einfach` / `Technisch`) persists via `localStorage` and optional `window.storage` (`defthc10:view`). Paperless signature slot toggles use `defthc10:sigSlots`.
+- Ops mapping is documentary only (no live Keycloak/Paperless/API calls in this static tool).

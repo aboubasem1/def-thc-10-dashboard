@@ -39,6 +39,8 @@ body{min-height:100vh; background:radial-gradient(120% 120% at 50% 0%, var(--pag
 .grid > .card:nth-child(3){animation-delay:.10s;} .grid > .card:nth-child(4){animation-delay:.14s;}
 .grid > .card:nth-child(5){animation-delay:.18s;} .grid > .card:nth-child(6){animation-delay:.22s;}
 .grid > .card:nth-child(7){animation-delay:.26s;} .grid > .card:nth-child(8){animation-delay:.30s;}
+.grid > .card:nth-child(9){animation-delay:.34s;} .grid > .card:nth-child(10){animation-delay:.38s;}
+.grid > .card:nth-child(11){animation-delay:.42s;}
 @keyframes cd-in{from{opacity:0; transform:translateY(10px);} to{opacity:1;}}
 @media (prefers-reduced-motion: reduce){ .card{animation:none;} *{transition-duration:0.01ms !important;} }
 .card-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; gap:10px; flex-wrap:wrap;}
@@ -51,6 +53,25 @@ body{min-height:100vh; background:radial-gradient(120% 120% at 50% 0%, var(--pag
 .status-pill.valid{background:var(--lime);} .status-pill.dev{background:var(--white-chip);} .status-pill.offen{background:var(--orange);}
 .status-pill.bad{background:var(--red); color:#fff;} .status-pill.wait{background:var(--blue); color:#111;}
 .status-pill.struct{background:#C9B8A2;}
+.view-bar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:16px;}
+.view-hint{font-size:12px; color:var(--muted); max-width:46ch; line-height:1.4;}
+.frame[data-view="simple"] .only-tech{display:none !important;}
+.frame[data-view="tech"] .only-simple{display:none !important;}
+.flow{display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin-top:4px;}
+.flow-step{flex:1 1 120px; background:var(--card-2); border-radius:12px; padding:10px 11px; min-width:110px;}
+.flow-step .fs-n{font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--muted);}
+.flow-step .fs-t{font-size:12.5px; font-weight:600; margin-top:4px;}
+.flow-step .fs-s{font-size:11px; color:var(--muted); margin-top:4px; line-height:1.35;}
+.flow-arrow{align-self:center; color:var(--muted); font-size:14px; padding:0 2px;}
+.ops-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px;}
+.ops-row{display:grid; grid-template-columns:1fr auto; gap:10px; align-items:start; background:var(--card-2); border-radius:12px; padding:10px 12px;}
+.ops-title{font-size:12.5px; font-weight:600;}
+.ops-meta{font-size:11px; color:var(--muted); margin-top:3px; line-height:1.4;}
+.sig-slots{display:flex; flex-direction:column; gap:8px;}
+.sig-slot{background:var(--card-2); border-radius:12px; padding:10px 12px;}
+.sig-slot .ss-top{display:flex; justify-content:space-between; gap:8px; align-items:center;}
+.sig-slot .ss-name{font-size:12.5px; font-weight:600;}
+.sig-slot .ss-meta{font-size:11px; color:var(--muted); margin-top:4px; line-height:1.4;}
 /* Dossier */
 .dossier-progress{margin-bottom:14px;}
 .dp-bar{height:6px; border-radius:999px; background:var(--card-2); overflow:hidden;}
@@ -161,7 +182,7 @@ body{min-height:100vh; background:radial-gradient(120% 120% at 50% 0%, var(--pag
 </style>
 </head>
 <body>
-<div class="frame">
+<div class="frame" id="app" data-view="simple">
   <div class="topnav">
     <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
       <div class="logo">THC</div>
@@ -173,10 +194,32 @@ body{min-height:100vh; background:radial-gradient(120% 120% at 50% 0%, var(--pag
     </div>
   </div>
   <h1 class="headline">DEF-THC-10</h1>
-  <p class="sub">Pektin-basiertes THC-Fruchtgummi · 10 mg THC/Stück · § 8 ApBetrO Defektur · MedCanG — <em>kein BtMVV</em></p>
+  <p class="sub only-simple">Defektur-Tracker für THC-Fruchtgummi (10 mg) — Rezeptur, Dokumente und Freigabe im Blick. Rechtsrahmen: § 8 ApBetrO · MedCanG (kein BtMVV).</p>
+  <p class="sub only-tech">Pektin-basiertes THC-Fruchtgummi · 10 mg THC/Stück · § 8 ApBetrO Defektur · MedCanG — <em>kein BtMVV</em> · Ops-Domäne <code style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--amber);">abc-defektur</code></p>
+
+  <div class="view-bar">
+    <div class="seg" role="group" aria-label="Ansicht">
+      <button type="button" id="btn-simple" class="active">Einfach</button>
+      <button type="button" id="btn-tech">Technisch</button>
+    </div>
+    <div class="view-hint only-simple">Für Apotheke &amp; Alltag: Was blockiert, was als Nächstes, wo unterschrieben wird.</div>
+    <div class="view-hint only-tech">Für Dossier &amp; Ops: CoA-Drift, Config-Toggles, Paperless-Slots, Audit-/API-Bezug.</div>
+  </div>
+
   <div class="truth-bar" id="truth-bar" aria-live="polite"></div>
 
   <div class="grid" id="grid">
+
+    <div class="card size-3" id="c-lifecycle" draggable="true">
+      <div class="card-head">
+        <div class="card-head-left"><span class="drag-handle">⠿</span><h2>Defektur-Lifecycle · Ops</h2></div>
+        <span class="pill only-simple">Vom Rezept bis zur Akte</span>
+        <span class="pill only-tech">abc-defektur · Paperless · Audit</span>
+      </div>
+      <p class="note only-simple">So wandert eine Charge durch den Betrieb — angelehnt an die CannDirekt Ops Platform.</p>
+      <p class="note only-tech">Ops-Pfad für signierbare Defektur-Dokumente (ApBetrO). Signatur über Paperless.io; mutierende Schritte landen im Audit-Log (<code style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--amber);">/logs</code>).</p>
+      <div class="flow" id="lifecycle-flow"></div>
+    </div>
 
     <div class="card size-3" id="c-bottlenecks" draggable="true">
       <div class="card-head">
@@ -188,10 +231,11 @@ body{min-height:100vh; background:radial-gradient(120% 120% at 50% 0%, var(--pag
 
     <div class="card size-2" id="c-chargen" draggable="true">
       <div class="card-head">
-        <div class="card-head-left"><span class="drag-handle">⠿</span><h2>Chargen-Card · Rezeptur &amp; Kosten</h2></div>
+        <div class="card-head-left"><span class="drag-handle">⠿</span><h2 class="only-simple">Charge · Rezeptur &amp; Kosten</h2><h2 class="only-tech">Chargen-Card · Rezeptur &amp; Kosten</h2></div>
         <span class="pill" id="chargen-pill">umschaltbar</span>
       </div>
-      <p class="note">Konfiguration und Destillat-Konzentration sind bewusst umschaltbar — solange die verbindliche Variante nicht entschieden ist. <strong>Dossier führt 3,0 g / 400 Netto (440 Puffer)</strong>; letzte 440er-Charge lief auf 3,3 g. 3,0-g-Grundmasse hier aus 3,3-g-Rezeptur abgeleitet (TNC + Säure fest, Rest proportional).</p>
+      <p class="note only-simple">Zwei Schalter: <strong>Stückgröße/Stückzahl</strong> und <strong>Destillat-Gehalt</strong>. Solange die verbindliche Variante nicht feststeht, kannst du hier vergleichen — Standard ist Dossier 3,0 g und CoA 88,72 %.</p>
+      <p class="note only-tech">Konfiguration und Destillat-Konzentration sind bewusst umschaltbar — solange die verbindliche Variante nicht entschieden ist. <strong>Dossier führt 3,0 g / 400 Netto (440 Puffer)</strong>; letzte 440er-Charge lief auf 3,3 g. 3,0-g-Grundmasse hier aus 3,3-g-Rezeptur abgeleitet (TNC + Säure fest, Rest proportional).</p>
       <div class="toggle-row">
         <div class="seg" id="cfg-seg" role="group" aria-label="Konfiguration"></div>
         <div class="seg" id="coa-seg" role="group" aria-label="Destillat-Konzentration"></div>
@@ -222,6 +266,26 @@ body{min-height:100vh; background:radial-gradient(120% 120% at 50% 0%, var(--pag
       </div>
     </div>
 
+    <div class="card size-2" id="c-opsdocs" draggable="true">
+      <div class="card-head">
+        <div class="card-head-left"><span class="drag-handle">⠿</span><h2 class="only-simple">Pflichtakte · Aufbewahrung</h2><h2 class="only-tech">Ops-Compliance · Aufbewahrung</h2></div>
+        <span class="pill">ApBetrO / GMP</span>
+      </div>
+      <p class="note only-simple">Diese Belege müssen nach der Herstellung liegen bleiben — Fristen laut Ops-Compliance-Doku.</p>
+      <p class="note only-tech">Mapping auf Ops-Compliance: signierbare Defektur-Dokumente + Einkaufs-CoA. Keine Rechtsberatung.</p>
+      <ul class="ops-list" id="ops-docs-list"></ul>
+    </div>
+
+    <div class="card size-1" id="c-signature" draggable="true">
+      <div class="card-head">
+        <div class="card-head-left"><span class="drag-handle">⠿</span><h2 class="only-simple">Unterschriften</h2><h2 class="only-tech">Paperless-Signatur</h2></div>
+        <span class="pill">Ops Admin-Slots</span>
+      </div>
+      <p class="note only-simple">Wer muss das Herstellungsprotokoll digital freigeben? Status hier pflegen — Ausführung in der Ops Platform (Paperless.io).</p>
+      <p class="note only-tech">Paperless.io Signatur-Slots (Rolle + optional Allowlist). Lokaler Status-Tracker bis die Ops-API angebunden ist.</p>
+      <div class="sig-slots" id="sig-slots"></div>
+    </div>
+
     <div class="card size-2" id="c-materials" draggable="true">
       <div class="card-head">
         <div class="card-head-left"><span class="drag-handle">⠿</span><h2>Rohstoff-Board · Ablauf</h2></div>
@@ -235,7 +299,8 @@ body{min-height:100vh; background:radial-gradient(120% 120% at 50% 0%, var(--pag
         <div class="card-head-left"><span class="drag-handle">⠿</span><h2>Dokumenten-Ampel</h2></div>
         <span class="pill">14 Kapitel</span>
       </div>
-      <p class="note">Versionsstand × Unterschrift — Platzhalter bis die echten Stände vorliegen. Drift-Kapitel (HP, PA, SB, RB-PEKTIN, RB-GLUK, VEV-GLUK) starten gelb.</p>
+      <p class="note only-simple">Ampel = Versions-/Signatur-Stand. Rot/Gelb = noch nicht anwaltstauglich.</p>
+      <p class="note only-tech">Versionsstand × Unterschrift — Platzhalter. Drift-Kapitel (HP, PA, SB, RB-PEKTIN, RB-GLUK, VEV-GLUK) starten gelb/rot.</p>
       <ul class="ampel-list" id="ampel-list"></ul>
     </div>
 
@@ -344,7 +409,95 @@ const BASE = {
 let state = {
   configId: '3.0-440',   // default: dossier-führend, aber nicht als „entschieden“ markiert
   concPct: COA_PCT,      // default: CoA — Drift 85 % nur zum Sichtbarmachen
+  view: 'simple'
 };
+
+/* ── View switch (Einfach / Technisch) ── */
+const appEl = document.getElementById('app');
+const btnSimple = document.getElementById('btn-simple');
+const btnTech = document.getElementById('btn-tech');
+function applyView(view){
+  if(view!=='simple' && view!=='tech') view='simple';
+  state.view = view;
+  appEl.setAttribute('data-view', view);
+  btnSimple.classList.toggle('active', view==='simple');
+  btnTech.classList.toggle('active', view==='tech');
+  btnSimple.setAttribute('aria-pressed', view==='simple'?'true':'false');
+  btnTech.setAttribute('aria-pressed', view==='tech'?'true':'false');
+  try{ localStorage.setItem(NS+'view', view); }catch(e){}
+  sSet('view', view);
+}
+btnSimple.addEventListener('click', ()=>{ applyView('simple'); toast('Ansicht: Einfach'); });
+btnTech.addEventListener('click', ()=>{ applyView('tech'); toast('Ansicht: Technisch'); });
+
+/* ── Ops Defektur-Lifecycle ── */
+const lifecycle = [
+  {n:'01', title:'Rezeptur', simple:'Zahlen & Drift klären', tech:'Config/CoA · Kap. 2–3'},
+  {n:'02', title:'Herstellung', simple:'Charge kochen & dokumentieren', tech:'HP-DEF-THC-10 · abc-defektur'},
+  {n:'03', title:'Abfüllung', simple:'Stückzahl & Label', tech:'Abfüllprotokoll · Kennzeichnung'},
+  {n:'04', title:'Signatur', simple:'Digital freigeben', tech:'Paperless.io Slots'},
+  {n:'05', title:'Freigabe', simple:'Analytik ok → raus', tech:'ZL/MX · Freigabeverfahren'},
+  {n:'06', title:'Akte', simple:'Nachweis ablegen', tech:'Audit-Log · /logs · 5 Jahre'},
+];
+(function renderLifecycle(){
+  const el = document.getElementById('lifecycle-flow');
+  el.innerHTML = lifecycle.map((s,i)=>`
+    <div class="flow-step">
+      <div class="fs-n">${s.n}</div>
+      <div class="fs-t">${esc(s.title)}</div>
+      <div class="fs-s only-simple">${esc(s.simple)}</div>
+      <div class="fs-s only-tech">${esc(s.tech)}</div>
+    </div>${i<lifecycle.length-1?'<div class="flow-arrow" aria-hidden="true">→</div>':''}
+  `).join('');
+})();
+
+/* ── Ops Pflichtakte ── */
+const opsDocs = [
+  {title:'Herstellungsprotokoll (Defektur)', keep:'5 Jahre', law:'ApBetrO', status:'offen', label:'Nachzug', simple:'Muss nach der Charge unterschrieben in der Akte liegen.', tech:'Signierbar · Paperless · HP-DEF-THC-10-01 Zahlen nachziehen'},
+  {title:'Abfüllprotokoll', keep:'5 Jahre', law:'ApBetrO', status:'offen', label:'offen', simple:'Hält fest, was abgefüllt und gekennzeichnet wurde.', tech:'Stückzahl netto/Puffer · Label MedCanG'},
+  {title:'Abschreibungen', keep:'5 Jahre', law:'ApBetrO', status:'dev', label:'n/a', simple:'Falls Rohstoff verworfen oder korrigiert wird.', tech:'Ops-Prozess · Audit-Trail'},
+  {title:'Einkaufs-CoA / Prüfberichte', keep:'Produktlebenszyklus', law:'GMP', status:'wait', label:'wartend', simple:'Lieferanten-Nachweise zum Destillat (und Hilfsstoffen).', tech:'PP-AS-THC-01 / RB-THC-01 · einkauf-invoices / CoA'},
+];
+(function renderOpsDocs(){
+  const el = document.getElementById('ops-docs-list');
+  opsDocs.forEach(d=>{
+    el.insertAdjacentHTML('beforeend', `
+      <li class="ops-row">
+        <span>
+          <div class="ops-title">${esc(d.title)}</div>
+          <div class="ops-meta only-simple">${esc(d.simple)} · Aufbewahrung: ${esc(d.keep)}</div>
+          <div class="ops-meta only-tech">${esc(d.tech)} · ${esc(d.law)} · ${esc(d.keep)}</div>
+        </span>
+        <span class="status-pill ${d.status}">${esc(d.label)}</span>
+      </li>`);
+  });
+})();
+
+/* ── Paperless Signatur-Slots ── */
+let sigSlots = [
+  {id:'apotheker', name:'Apotheker / Herstellungsleitung', metaSimple:'Verantwortlich für Freigabe der Herstellung', metaTech:'Paperless-Slot · Rolle Apotheker (+ Allowlist)', done:false},
+  {id:'qa', name:'QA / Vier-Augen', metaSimple:'Zweite Prüfung, bevor die Akte geschlossen wird', metaTech:'Paperless-Slot · Rolle QA', done:false},
+];
+function persistSig(){ sSet('sigSlots', JSON.stringify(sigSlots)).then(ok=>{ if(ok) toast('Gespeichert'); }); try{ localStorage.setItem(NS+'sigSlots', JSON.stringify(sigSlots)); }catch(e){} }
+function renderSig(){
+  const el = document.getElementById('sig-slots'); el.innerHTML='';
+  sigSlots.forEach(s=>{
+    const row = document.createElement('div');
+    row.className = 'sig-slot';
+    row.innerHTML = `
+      <div class="ss-top">
+        <span class="ss-name">${esc(s.name)}</span>
+        <span class="status-pill ${s.done?'valid':'offen'}">${s.done?'signiert':'offen'}</span>
+      </div>
+      <div class="ss-meta only-simple">${esc(s.metaSimple)}</div>
+      <div class="ss-meta only-tech">${esc(s.metaTech)}</div>`;
+    row.style.cursor='pointer';
+    row.title='Klicken zum Umschalten';
+    row.addEventListener('click', ()=>{ s.done=!s.done; renderSig(); persistSig(); });
+    el.appendChild(row);
+  });
+}
+renderSig();
 
 function deci(n){ return String(n).replace('.',','); }
 
@@ -455,15 +608,33 @@ function renderChargen(){
 
 /* ── Bottlenecks ── */
 const bottlenecks = [
-  {n:1, title:'Konzentrationsdrift Destillat', status:'bad', label:'ungelöst', blocks:'Rezeptur, Kosten, Dossier Kap. 3', meta:'CoA = '+deci(COA_PCT)+' %. Mehrere Kalkulationen laufen noch mit '+deci(DRIFT_PCT)+' %. Dashboard defaultet auf CoA; 85 %-Toggle nur zum Diff.', fixable:true},
-  {n:2, title:'Konfigurationsdrift', status:'bad', label:'ungelöst', blocks:'Dokumentenkonsistenz', meta:'3,0 / 3,3 / 3,5 g und 400 / 440 / 800 / 880 parallel. Umschalter statt Festlegung — verbindliche Variante noch offen.', fixable:true},
-  {n:3, title:'Label enthält BtMVV-Terminologie', status:'bad', label:'Tabu-Verstoß', blocks:'Kennzeichnung, Dossier Kap. 10', meta:'„Enthält Betäubungsmittel“ / „BtMVV-pflichtig“ entfernen. Korrekt: MedCanG · § 8 ApBetrO.', fixable:true},
-  {n:4, title:'Glukosesirup Ph. Eur. ≤ 300 kg', status:'struct', label:'strukturell', blocks:'VEV-GLUK-01 Provisorium', meta:'Kein Lieferant mit ≤ 300 kg Gebinde gefunden.', fixable:false},
-  {n:5, title:'Pektin SAG 509 Pharma-Qualität', status:'offen', label:'Anfrage offen', blocks:'RB-PEKTIN-01', meta:'JRS VIVAPHARM USP einziger Kandidat — SAG-Wert undokumentiert.', fixable:false},
-  {n:6, title:'Analytik ZL / Miraculix', status:'wait', label:'wartend', blocks:'Chargenfreigabe', meta:'Anfragen raus, keine Ergebnisse.', fixable:false},
-  {n:7, title:'PP-AS-THC-01 / RB-THC-01', status:'wait', label:'wartend', blocks:'Dossier Kap. 6', meta:'Cannamedical-Eingangsdokumentation.', fixable:false},
-  {n:8, title:'Maé Innovation Konformität', status:'offen', label:'angefragt', blocks:'Geräte Kap. 11', meta:'EU 1935/2004, LFGB, Ph. Eur. 3.1.9.', fixable:false},
-  {n:9, title:'Dossier-Nachzieharbeiten', status:'offen', label:'mechanisch', blocks:'Anwaltspaket', meta:'HP, PA, SB, RB-PEKTIN, RB-GLUK, VEV-GLUK noch auf alten Zahlen.', fixable:true},
+  {n:1, title:'Konzentrationsdrift Destillat', status:'bad', label:'ungelöst', blocks:'Rezeptur, Kosten, Kap. 3',
+    simple:'CoA sagt 88,72 %, manche Rechnungen nutzen noch 85 %. Standard hier ist CoA.',
+    tech:'CoA = '+deci(COA_PCT)+' %. Mehrere Kalkulationen laufen noch mit '+deci(DRIFT_PCT)+' %. Dashboard defaultet auf CoA; 85 %-Toggle nur zum Diff.', fixable:true},
+  {n:2, title:'Konfigurationsdrift', status:'bad', label:'ungelöst', blocks:'Dokumentenkonsistenz',
+    simple:'In den Unterlagen stehen unterschiedliche Stückgrößen/Stückzahlen. Hier umschaltbar vergleichen — Entscheidung steht aus.',
+    tech:'3,0 / 3,3 / 3,5 g und 400 / 440 / 800 / 880 parallel. Umschalter statt Festlegung — verbindliche Variante noch offen.', fixable:true},
+  {n:3, title:'Label enthält BtMVV-Terminologie', status:'bad', label:'Tabu-Verstoß', blocks:'Kennzeichnung, Kap. 10',
+    simple:'Verbotene Wörter auf dem Etikett streichen. Richtig: MedCanG, nicht BtMVV.',
+    tech:'„Enthält Betäubungsmittel“ / „BtMVV-pflichtig“ entfernen. Korrekt: MedCanG · § 8 ApBetrO.', fixable:true},
+  {n:4, title:'Glukosesirup Ph. Eur. ≤ 300 kg', status:'struct', label:'strukturell', blocks:'VEV-GLUK-01',
+    simple:'Kein passender Pharma-Lieferant mit kleiner Gebindegröße gefunden.',
+    tech:'Kein Lieferant mit ≤ 300 kg Gebinde gefunden.', fixable:false},
+  {n:5, title:'Pektin SAG 509 Pharma-Qualität', status:'offen', label:'Anfrage offen', blocks:'RB-PEKTIN-01',
+    simple:'Pharma-Pektin angefragt — SAG-Wert noch nicht bestätigt.',
+    tech:'JRS VIVAPHARM USP einziger Kandidat — SAG-Wert undokumentiert.', fixable:false},
+  {n:6, title:'Analytik ZL / Miraculix', status:'wait', label:'wartend', blocks:'Chargenfreigabe',
+    simple:'Externe Labor-Anfragen sind raus, Ergebnisse fehlen noch.',
+    tech:'Anfragen raus, keine Ergebnisse.', fixable:false},
+  {n:7, title:'PP-AS-THC-01 / RB-THC-01', status:'wait', label:'wartend', blocks:'Kap. 6 · Einkaufs-CoA',
+    simple:'Eingangsnachweise vom Destillat-Lieferanten fehlen noch.',
+    tech:'Cannamedical-Eingangsdokumentation · Ops Einkaufs-CoA / GMP.', fixable:false},
+  {n:8, title:'Maé Innovation Konformität', status:'offen', label:'angefragt', blocks:'Geräte Kap. 11',
+    simple:'Formen-Hersteller soll Lebensmittel-/Pharma-Konformität bestätigen.',
+    tech:'EU 1935/2004, LFGB, Ph. Eur. 3.1.9.', fixable:false},
+  {n:9, title:'Dossier-Nachzieharbeiten', status:'offen', label:'mechanisch', blocks:'Anwaltspaket · HP Signatur',
+    simple:'Alte Zahlen in mehreren Kapiteln ersetzen, dann unterschreiben lassen.',
+    tech:'HP, PA, SB, RB-PEKTIN, RB-GLUK, VEV-GLUK noch auf alten Zahlen → Paperless.', fixable:true},
 ];
 (function renderBn(){
   const el = document.getElementById('bn-list');
@@ -473,7 +644,8 @@ const bottlenecks = [
         <span class="bn-num">#${b.n}</span>
         <span>
           <div class="bn-title">${esc(b.title)}</div>
-          <div class="bn-meta">${esc(b.meta)}${b.fixable?' · selbst lösbar':''}</div>
+          <div class="bn-meta only-simple">${esc(b.simple)}${b.fixable?' · selbst lösbar':''}</div>
+          <div class="bn-meta only-tech">${esc(b.tech)}${b.fixable?' · selbst lösbar':''}</div>
         </span>
         <span class="bn-fix">
           <span class="status-pill ${b.status}">${esc(b.label)}</span>
@@ -487,9 +659,9 @@ const bottlenecks = [
 const mats = [
   {
     name:'THC-Destillat · Cannamedical',
-    meta:'Charge CKSI26E8503GE · CoA '+deci(COA_PCT)+' % THC · EU-GMP. PP-AS-THC-01 / RB-THC-01 Eingangsdoku ausstehend.',
+    meta:'Charge CKSI26E8503GE · CoA '+deci(COA_PCT)+' % THC · EU-GMP. PP-AS-THC-01 / RB-THC-01 Eingangsdoku ausstehend (Ops: Einkaufs-CoA / GMP).',
     status:'wait', label:'Kap. 6 wartend',
-    tags:['CoA '+deci(COA_PCT)+' %','ok:EU-GMP','miss:MHD fehlt','miss:Bestand fehlt']
+    tags:['CoA '+deci(COA_PCT)+' %','ok:EU-GMP','miss:MHD fehlt','miss:Bestand fehlt','Einkaufs-CoA']
   },
   {
     name:'Pektin Classic CS 509 / VIVAPHARM',
@@ -613,7 +785,8 @@ let todos = [
   {id:2, text:'Verbindliche Konfiguration entscheiden (Dossier 3,0 g vs. letzte 3,3 g)', done:false},
   {id:3, text:'BtMVV-Formulierungen aus Label + Kap. 10 streichen', done:false},
   {id:4, text:'HP/PA/SB/RB-PEKTIN/RB-GLUK/VEV-GLUK auf neue Zahlen nachziehen', done:false},
-  {id:5, text:'Bestandsmengen + MHD Destillat/Glukose erfassen', done:false},
+  {id:5, text:'HP in Ops/Paperless zur Signatur vorlegen (Apotheker + QA)', done:false},
+  {id:6, text:'Bestandsmengen + MHD Destillat/Glukose erfassen', done:false},
 ];
 let idc = 100;
 function renderTodos(){
@@ -661,10 +834,18 @@ grid.addEventListener('dragover', e=>{
 
 /* ── Init ── */
 async function init(){
+  applyView('simple');
   renderTodos();
   renderChargen();
   renderTruthBar();
-  const [st, sc, sl, sp] = await Promise.all([sGet('todos'), sGet('chapters'), sGet('layout'), sGet('prefs')]);
+  let localView=null, localSig=null;
+  try{ localView = localStorage.getItem(NS+'view'); }catch(e){}
+  try{ localSig = localStorage.getItem(NS+'sigSlots'); }catch(e){}
+  const [st, sc, sl, sp, sv, ss] = await Promise.all([
+    sGet('todos'), sGet('chapters'), sGet('layout'), sGet('prefs'), sGet('view'), sGet('sigSlots')
+  ]);
+  const view = (sv==='simple'||sv==='tech') ? sv : (localView==='simple'||localView==='tech' ? localView : 'simple');
+  applyView(view);
   if(st){ try{ const p=JSON.parse(st); if(Array.isArray(p)){ todos=p; idc=Math.max(100,...todos.map(t=>t.id||0))+1; renderTodos(); } }catch(e){} }
   if(sc){ try{ const p=JSON.parse(sc); if(Array.isArray(p) && p.length===chapters.length){ chapters=p; renderChapters(); } }catch(e){} }
   if(sl){ try{ const order=JSON.parse(sl); if(Array.isArray(order)){ order.forEach(id=>{ const el=document.getElementById(id); if(el) grid.appendChild(el); }); } }catch(e){} }
@@ -673,6 +854,14 @@ async function init(){
     if(p && CONFIGS[p.configId]) state.configId=p.configId;
     if(p && (Math.abs(p.concPct-COA_PCT)<0.001 || Math.abs(p.concPct-DRIFT_PCT)<0.001)) state.concPct=p.concPct;
     renderChargen(); renderTruthBar();
+  }catch(e){} }
+  const sigRaw = ss || localSig;
+  if(sigRaw){ try{
+    const p=JSON.parse(sigRaw);
+    if(Array.isArray(p) && p.length===sigSlots.length){
+      sigSlots = p.map((x,i)=>({...sigSlots[i], done:!!x.done, id:sigSlots[i].id, name:sigSlots[i].name, metaSimple:sigSlots[i].metaSimple, metaTech:sigSlots[i].metaTech}));
+      renderSig();
+    }
   }catch(e){} }
 }
 init();
