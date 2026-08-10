@@ -7,6 +7,8 @@ This repository is a small set of self-contained static HTML pages (no package m
 - `def-thc-10-dashboard.html` — DEF-THC-10 pharmacy-compounding tracker
 - `techstack.html` — CannDirekt Ops Platform tech-stack overview with Einfach/Technisch view switch
 - `index.html` — redirects to `techstack.html`
+- `AUDIT.md` — full product/architecture audit (analysis only)
+- `ARCHITECTURE-V2.md` — target domain/state/IA blueprint (not yet implemented)
 
 ### Running the app (development)
 
