@@ -5,6 +5,7 @@
 This repository is a small set of self-contained static HTML pages (no package manager, no build step, no automated lint/test/build tooling):
 
 - `def-thc-10-dashboard.html` — DEF-THC-10 pharmacy-compounding tracker
+- `zutatenrechner.html` — batch-size ingredient calculator: full BOM scaled from confirmed 3.3 g × 440 base
 - `gelierregler.html` — batch-size regulator: live ingredient scale + Ph. Eur. 2.9.5 mass tolerance
 - `techstack.html` — CannDirekt Ops Platform tech-stack overview with Einfach/Technisch view switch
 - `index.html` — redirects to `techstack.html`
@@ -17,6 +18,7 @@ Serve the repo root with any static file server and open the HTML page, e.g.:
 python3 -m http.server 8000
 # open http://localhost:8000/techstack.html
 # open http://localhost:8000/def-thc-10-dashboard.html
+# open http://localhost:8000/zutatenrechner.html
 # open http://localhost:8000/gelierregler.html
 ```
 
