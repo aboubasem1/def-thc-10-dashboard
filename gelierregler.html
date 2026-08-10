@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gelierregler · DEF-THC-10</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#0f171a;
+  --panel:#162124;
+  --panel-raised:#1c2a2e;
+  --border:#28383d;
+  --text:#eaf1f2;
+  --muted:#84979d;
+  --accent:#5ec8d8;
+  --accent-dim:#2f5a62;
+  --warm:#f0a04b;
+  --good:#7ecb8f;
+  --bad:#e2645a;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(94,200,216,0.07), transparent 60%),
+    var(--bg);
+  color:var(--text);
+  font-family:'IBM Plex Mono', monospace;
+  min-height:100vh;
+  padding:2.5rem 1.25rem 5rem;
+}
+.wrap{max-width:980px; margin:0 auto;}
+
+.nav{
+  display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1.5rem;
+}
+.nav a{
+  text-decoration:none; color:var(--muted);
+  font-size:.72rem; letter-spacing:.06em;
+  padding:.35rem .7rem; border:1px solid var(--border); border-radius:999px;
+}
+.nav a:hover{color:var(--text); border-color:var(--accent-dim);}
+.nav a.active{color:#0f171a; background:var(--accent); border-color:transparent; font-weight:600;}
+
+header{margin-bottom:2rem;}
+.eyebrow{
+  display:inline-flex; align-items:center; gap:.5rem;
+  font-size:.68rem; letter-spacing:.18em; text-transform:uppercase;
+  color:var(--accent); border:1px solid var(--accent-dim);
+  padding:.3rem .6rem; border-radius:2px; margin-bottom:1rem;
+}
+.eyebrow::before{content:''; width:6px; height:6px; background:var(--accent); border-radius:50%; box-shadow:0 0 8px var(--accent);}
+h1{
+  font-family:'Space Grotesk', sans-serif;
+  font-weight:700;
+  font-size:clamp(2.1rem, 5vw, 3rem);
+  letter-spacing:-.01em;
+  line-height:1.05;
+}
+h1 em{font-style:normal; color:var(--accent);}
+.sub{color:var(--muted); font-size:.85rem; margin-top:.6rem; max-width:56ch; line-height:1.5;}
+
+.grid{
+  display:grid;
+  grid-template-columns: 300px 1fr;
+  gap:1.25rem;
+}
+@media(max-width:760px){ .grid{grid-template-columns:1fr;} }
+
+.panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:1.35rem 1.35rem 1.5rem;
+}
+.panel h2{
+  font-family:'Space Grotesk', sans-serif;
+  font-size:.72rem; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--muted); font-weight:600; margin-bottom:1.1rem;
+  display:flex; align-items:center; gap:.5rem;
+}
+.panel h2::after{content:''; flex:1; height:1px; background:var(--border);}
+
+.field{margin-bottom:1.05rem;}
+.field label{
+  display:flex; justify-content:space-between; align-items:baseline;
+  font-size:.72rem; color:var(--muted); margin-bottom:.35rem;
+}
+.field label span.unit{color:var(--accent); font-size:.68rem;}
+.field input[type="number"]{
+  width:100%; background:var(--panel-raised); border:1px solid var(--border);
+  color:var(--text); font-family:'IBM Plex Mono', monospace; font-size:.95rem;
+  padding:.55rem .6rem; border-radius:4px; outline:none;
+  transition:border-color .15s;
+}
+.field input[type="number"]:focus{border-color:var(--accent);}
+
+/* Batch-Größen-Regler */
+.batch-regulator{
+  background:var(--panel-raised);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:1rem .95rem 1.1rem;
+  margin-bottom:1.2rem;
+}
+.batch-regulator .br-top{
+  display:flex; justify-content:space-between; align-items:baseline;
+  margin-bottom:.55rem;
+}
+.batch-regulator .br-label{
+  font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted);
+}
+.batch-regulator .br-value{
+  font-family:'Space Grotesk', sans-serif; font-size:1.35rem; font-weight:700; color:var(--accent);
+}
+.batch-regulator .br-value small{font-size:.7rem; color:var(--muted); font-weight:500; margin-left:.2rem;}
+.batch-regulator input[type="range"]{
+  -webkit-appearance:none; appearance:none;
+  width:100%; height:8px; border-radius:999px;
+  background:linear-gradient(90deg, var(--accent-dim), var(--accent));
+  outline:none; cursor:pointer;
+}
+.batch-regulator input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none; appearance:none;
+  width:20px; height:20px; border-radius:50%;
+  background:var(--text); border:3px solid var(--accent);
+  box-shadow:0 0 0 4px rgba(94,200,216,0.18);
+  cursor:grab;
+}
+.batch-regulator input[type="range"]::-moz-range-thumb{
+  width:20px; height:20px; border-radius:50%;
+  background:var(--text); border:3px solid var(--accent);
+  cursor:grab;
+}
+.batch-regulator .br-scale{
+  display:flex; justify-content:space-between;
+  margin-top:.45rem; font-size:.62rem; color:var(--muted);
+}
+.presets{display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.75rem;}
+.presets button{
+  appearance:none; border:1px solid var(--border); background:transparent;
+  color:var(--muted); font-family:'IBM Plex Mono', monospace; font-size:.68rem;
+  padding:.35rem .55rem; border-radius:4px; cursor:pointer;
+}
+.presets button:hover{border-color:var(--accent); color:var(--text);}
+.presets button.active{background:var(--accent); color:#0f171a; border-color:transparent; font-weight:600;}
+
+.results{display:flex; flex-direction:column; gap:1.25rem;}
+
+.stat-row{display:grid; grid-template-columns:repeat(3,1fr); gap:.75rem;}
+@media(max-width:600px){.stat-row{grid-template-columns:1fr 1fr;}}
+.stat{
+  background:var(--panel-raised); border:1px solid var(--border); border-radius:4px;
+  padding:.75rem .85rem;
+}
+.stat .k{font-size:.62rem; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; margin-bottom:.3rem;}
+.stat .v{font-family:'Space Grotesk', sans-serif; font-size:1.25rem; font-weight:600;}
+.stat .v small{font-size:.62rem; color:var(--muted); font-weight:400; margin-left:.15rem;}
+
+table{width:100%; border-collapse:collapse; font-size:.82rem;}
+table th{
+  text-align:left; font-size:.62rem; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--muted); padding:.4rem .5rem; border-bottom:1px solid var(--border); font-weight:500;
+}
+table td{padding:.55rem .5rem; border-bottom:1px solid var(--border);}
+table tr:last-child td{border-bottom:none; font-weight:600; color:var(--accent);}
+table td.num{text-align:right; font-variant-numeric:tabular-nums;}
+table tr.highlight td{color:var(--warm);}
+
+.bar{
+  height:6px; border-radius:999px; background:var(--border); overflow:hidden; margin-top:.35rem;
+}
+.bar > span{display:block; height:100%; background:var(--accent); width:0%; transition:width .15s ease;}
+
+/* Toleranz-Lineal */
+.ruler-wrap{margin-top:.25rem;}
+.ruler{position:relative; height:74px; margin:1.6rem 0 .5rem;}
+.ruler .track{
+  position:absolute; left:0; right:0; top:32px; height:10px;
+  background:var(--panel-raised); border:1px solid var(--border); border-radius:2px;
+}
+.ruler .zone-secondary{
+  position:absolute; top:32px; height:10px; background:rgba(240,160,75,0.18);
+  border-left:1px solid var(--warm); border-right:1px solid var(--warm);
+}
+.ruler .zone-primary{
+  position:absolute; top:32px; height:10px; background:rgba(126,203,143,0.28);
+  border-left:1px solid var(--good); border-right:1px solid var(--good);
+}
+.ruler .tick{position:absolute; top:24px; width:1px; height:26px; background:var(--border);}
+.ruler .tick.target{background:var(--accent); width:2px; top:18px; height:38px;}
+.ruler .tick-label{position:absolute; top:56px; font-size:.6rem; color:var(--muted); transform:translateX(-50%); white-space:nowrap;}
+.ruler .tick-label.target{color:var(--accent); font-weight:600;}
+.pointer{
+  position:absolute; top:-2px; width:0; height:0;
+  border-left:6px solid transparent; border-right:6px solid transparent;
+  border-top:10px solid var(--text);
+  transform:translateX(-6px);
+  transition:left .15s ease;
+}
+
+.qc{
+  display:flex; gap:.75rem; align-items:flex-end; flex-wrap:wrap;
+  margin-top:1.1rem; padding-top:1.1rem; border-top:1px dashed var(--border);
+}
+.qc .field{margin-bottom:0; flex:0 0 180px;}
+.qc-status{
+  font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:.85rem;
+  padding:.55rem 1rem; border-radius:4px; letter-spacing:.04em;
+}
+.qc-status.pass{background:rgba(126,203,143,0.15); color:var(--good); border:1px solid var(--good);}
+.qc-status.warn{background:rgba(240,160,75,0.15); color:var(--warm); border:1px solid var(--warm);}
+.qc-status.fail{background:rgba(226,100,90,0.15); color:var(--bad); border:1px solid var(--bad);}
+.qc-status.idle{background:var(--panel-raised); color:var(--muted); border:1px solid var(--border);}
+
+.note{
+  margin-top:.9rem; font-size:.72rem; color:var(--muted); line-height:1.5;
+}
+.note strong{color:var(--text); font-weight:600;}
+
+footer{margin-top:2rem; font-size:.72rem; color:var(--muted); line-height:1.6; max-width:64ch;}
+footer code{color:var(--accent);}
+
+@media (prefers-reduced-motion: reduce){
+  .batch-regulator input[type="range"]::-webkit-slider-thumb,
+  .bar > span, .pointer{transition:none !important;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="nav" aria-label="Hauptnavigation">
+    <a href="def-thc-10-dashboard.html">Dashboard</a>
+    <a href="zutatenrechner.html">Zutatenrechner</a>
+    <a class="active" href="gelierregler.html">Gelierregler</a>
+    <a href="techstack.html">Ops Tech-Stack</a>
+  </nav>
+
+  <header>
+    <div class="eyebrow">Rezeptur-Tool · § 8 ApBetrO</div>
+    <h1>Gelier<em>regler</em></h1>
+    <p class="sub">Batch-Größen-Regler für DEF-THC-10. Verschiebe die Stückzahl — Cast-Masse, Destillat, Pektin und Restzutaten skalieren präzise mit. CoA-Default: 88,72&nbsp;% THC.</p>
+  </header>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>Batch-Regler</h2>
+
+      <div class="batch-regulator" aria-label="Stückzahl-Regler">
+        <div class="br-top">
+          <span class="br-label">Netto-Stückzahl</span>
+          <span class="br-value"><span id="piecesLive">440</span><small>Stk.</small></span>
+        </div>
+        <input type="range" id="piecesRange" min="40" max="2000" step="10" value="440" aria-valuemin="40" aria-valuemax="2000" aria-valuenow="440" aria-label="Netto-Stückzahl">
+        <div class="br-scale"><span>40</span><span>400</span><span>800</span><span>2000</span></div>
+        <div class="presets" role="group" aria-label="Stückzahl-Presets">
+          <button type="button" data-pieces="400">400 netto</button>
+          <button type="button" data-pieces="440" class="active">440</button>
+          <button type="button" data-pieces="800">800 netto</button>
+          <button type="button" data-pieces="880">880</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Stückzahl (netto) <span class="unit">Stk.</span></label>
+        <input type="number" id="pieces" value="440" step="1" min="1">
+      </div>
+      <div class="field">
+        <label>Puffer / Überschuss <span class="unit">%</span></label>
+        <input type="number" id="buffer" value="5" step="0.5">
+      </div>
+      <div class="field">
+        <label>Zielmasse/Stück, fertig (gecoated) <span class="unit">g</span></label>
+        <input type="number" id="targetMass" value="3.5" step="0.01">
+      </div>
+      <div class="field">
+        <label>Zucker-Coating/Stück <span class="unit">g</span></label>
+        <input type="number" id="coating" value="0.18" step="0.01">
+      </div>
+      <div class="field">
+        <label>Trocknungsverlust <span class="unit">%</span></label>
+        <input type="number" id="dryLoss" value="10" step="0.5">
+      </div>
+      <div class="field">
+        <label>THC-Ziel/Stück <span class="unit">mg</span></label>
+        <input type="number" id="thcTarget" value="10" step="0.1">
+      </div>
+      <div class="field">
+        <label>Distillat-Potenz (CoA) <span class="unit">% THC</span></label>
+        <input type="number" id="potency" value="88.72" step="0.01">
+      </div>
+      <div class="field">
+        <label>Pektin-Anteil (an Cast-Masse) <span class="unit">%</span></label>
+        <input type="number" id="pectinPct" value="2.5" step="0.1">
+      </div>
+      <p class="note"><strong>Tipp:</strong> Regler und Zahlenfeld sind gekoppelt. Alle Mengen in der Rezepturtabelle folgen der Bruttostückzahl (netto + Puffer).</p>
+    </div>
+
+    <div class="results">
+
+      <div class="panel">
+        <h2>Chargen-Kennzahlen</h2>
+        <div class="stat-row">
+          <div class="stat"><div class="k">Bruttostückzahl</div><div class="v" id="outGross">–</div></div>
+          <div class="stat"><div class="k">Cast-Masse / Stück</div><div class="v" id="outCastPiece">–</div></div>
+          <div class="stat"><div class="k">Cast-Gesamtmasse</div><div class="v" id="outCastTotal">–</div></div>
+        </div>
+        <div class="stat-row" style="margin-top:.75rem;">
+          <div class="stat"><div class="k">Destillat (Einwaage)</div><div class="v" id="outDist">–</div></div>
+          <div class="stat"><div class="k">THC gesamt</div><div class="v" id="outThc">–</div></div>
+          <div class="stat"><div class="k">Skalierung vs. 440</div><div class="v" id="outScale">–</div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Rezeptur (Cast-Charge)</h2>
+        <table>
+          <thead><tr><th>Komponente</th><th class="num">Menge</th><th class="num">Anteil</th><th></th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Pektin</td>
+              <td class="num" id="rowPectin">–</td>
+              <td class="num" id="rowPectinPct">–</td>
+              <td style="width:28%"><div class="bar"><span id="barPectin"></span></div></td>
+            </tr>
+            <tr class="highlight">
+              <td>THC-Distillat</td>
+              <td class="num" id="rowDist">–</td>
+              <td class="num" id="rowDistPct">–</td>
+              <td><div class="bar"><span id="barDist" style="background:var(--warm)"></span></div></td>
+            </tr>
+            <tr>
+              <td>Zucker-Coating (separat)</td>
+              <td class="num" id="rowCoating">–</td>
+              <td class="num">–</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>Sirup / Wasser / Aromen (Rest)</td>
+              <td class="num" id="rowRest">–</td>
+              <td class="num" id="rowRestPct">–</td>
+              <td><div class="bar"><span id="barRest"></span></div></td>
+            </tr>
+            <tr>
+              <td>Gesamt (Cast, ohne Coating)</td>
+              <td class="num" id="rowTotal">–</td>
+              <td class="num">100 %</td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="note">Destillat folgt exakt: <code style="color:var(--accent)">(THC-Ziel × Brutto) / Potenz</code>. Pektin = Anteil an Cast-Gesamtmasse. Rest füllt auf 100&nbsp;% Cast.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Ph. Eur. 2.9.5 · Massentoleranz</h2>
+        <div class="ruler-wrap">
+          <div class="ruler" id="ruler">
+            <div class="track"></div>
+            <div class="zone-secondary" id="zoneSecondary"></div>
+            <div class="zone-primary" id="zonePrimary"></div>
+            <div class="tick target" id="tickTarget"></div>
+            <div class="tick-label target" id="labelTarget"></div>
+            <div class="tick-label" id="labelMin"></div>
+            <div class="tick-label" id="labelMax"></div>
+            <div class="tick-label" id="labelDMin" style="top:4px;"></div>
+            <div class="tick-label" id="labelDMax" style="top:4px;"></div>
+            <div class="pointer" id="pointer" style="display:none;"></div>
+          </div>
+        </div>
+
+        <div class="qc">
+          <div class="field">
+            <label>Gemessene Masse (QC) <span class="unit">g</span></label>
+            <input type="number" id="measured" step="0.001" placeholder="z. B. 3.512">
+          </div>
+          <div class="qc-status idle" id="qcStatus">Kein Messwert</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    Grundlage: Ph.&nbsp;Eur.&nbsp;2.9.5 (Gleichförmigkeit der Masse einzeldosierter Zubereitungen) — für Massen &gt;250&nbsp;mg gilt <code>±5&nbsp;%</code> Primärtoleranz, max. 2 von 20 Einheiten dürfen bis <code>±10&nbsp;%</code> (Doppelgrenze) abweichen. Cast-Masse = Masse vor Trocknung; Pektin-Anteil bezieht sich auf die Cast-Gesamtmasse. Regler speichert lokal (Host-Bridge oder localStorage).
+  </footer>
+
+</div>
+
+<script>
+(function(){
+'use strict';
+
+const ids = ['pieces','buffer','targetMass','coating','dryLoss','thcTarget','potency','pectinPct','measured'];
+const els = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+const piecesRange = document.getElementById('piecesRange');
+const piecesLive = document.getElementById('piecesLive');
+const presetBtns = Array.from(document.querySelectorAll('.presets button'));
+
+const STORAGE_KEY = 'gelierregler-state';
+const NS = 'defthc10:';
+const hasBridge = typeof window.storage !== 'undefined' && typeof window.storage.get === 'function';
+
+const fmt = (n, d=2) => isFinite(n) ? n.toLocaleString('de-DE', {minimumFractionDigits:d, maximumFractionDigits:d}) : '–';
+
+function syncRangeFromInput(){
+  const n = parseInt(els.pieces.value, 10);
+  if(!isFinite(n) || n < 1) return;
+  const clamped = Math.max(40, Math.min(2000, n));
+  piecesRange.value = String(clamped);
+  piecesRange.setAttribute('aria-valuenow', String(clamped));
+  piecesLive.textContent = String(n);
+  presetBtns.forEach(b => b.classList.toggle('active', parseInt(b.dataset.pieces,10) === n));
+}
+
+function syncInputFromRange(){
+  const n = parseInt(piecesRange.value, 10);
+  els.pieces.value = String(n);
+  piecesLive.textContent = String(n);
+  piecesRange.setAttribute('aria-valuenow', String(n));
+  presetBtns.forEach(b => b.classList.toggle('active', parseInt(b.dataset.pieces,10) === n));
+}
+
+function setBar(id, pct){
+  const el = document.getElementById(id);
+  if(el) el.style.width = Math.max(0, Math.min(100, pct)) + '%';
+}
+
+function calc(){
+  const pieces   = parseFloat(els.pieces.value) || 0;
+  const buffer   = parseFloat(els.buffer.value) || 0;
+  const target   = parseFloat(els.targetMass.value) || 0;
+  const coating  = parseFloat(els.coating.value) || 0;
+  const dryLoss  = parseFloat(els.dryLoss.value) || 0;
+  const thcT     = parseFloat(els.thcTarget.value) || 0;
+  const potency  = parseFloat(els.potency.value) || 0;
+  const pectinP  = parseFloat(els.pectinPct.value) || 0;
+
+  const gross = Math.ceil(pieces * (1 + buffer/100));
+  const dryPiece = target - coating;
+  const castPiece = dryLoss >= 100 ? 0 : dryPiece / (1 - dryLoss/100);
+  const castTotal = castPiece * gross;
+
+  const pectinTotal = castTotal * pectinP / 100;
+  const thcTotalMg = thcT * gross;
+  const distTotal = potency > 0 ? (thcTotalMg / (potency/100)) / 1000 : 0;
+  const coatingTotal = coating * gross;
+  const restTotal = castTotal - pectinTotal - distTotal;
+  const scaleVs440 = pieces / 440;
+
+  document.getElementById('outGross').innerHTML = `${gross}<small>Stk.</small>`;
+  document.getElementById('outCastPiece').innerHTML = `${fmt(castPiece,3)}<small>g</small>`;
+  document.getElementById('outCastTotal').innerHTML = `${fmt(castTotal/1000,3)}<small>kg</small>`;
+  document.getElementById('outDist').innerHTML = `${fmt(distTotal,3)}<small>g</small>`;
+  document.getElementById('outThc').innerHTML = `${fmt(thcTotalMg,0)}<small>mg</small>`;
+  document.getElementById('outScale').innerHTML = `× ${fmt(scaleVs440,3)}`;
+
+  document.getElementById('rowPectin').textContent = fmt(pectinTotal,1) + ' g';
+  document.getElementById('rowPectinPct').textContent = fmt(pectinP,1) + ' %';
+  document.getElementById('rowDist').textContent = fmt(distTotal,3) + ' g';
+  document.getElementById('rowDistPct').textContent = fmt(castTotal? distTotal/castTotal*100 : 0,2) + ' %';
+  document.getElementById('rowCoating').textContent = fmt(coatingTotal,1) + ' g';
+  document.getElementById('rowRest').textContent = fmt(restTotal,1) + ' g';
+  document.getElementById('rowRestPct').textContent = fmt(castTotal? restTotal/castTotal*100 : 0,1) + ' %';
+  document.getElementById('rowTotal').textContent = fmt(castTotal,1) + ' g';
+
+  setBar('barPectin', pectinP);
+  setBar('barDist', castTotal? distTotal/castTotal*100 : 0);
+  setBar('barRest', castTotal? restTotal/castTotal*100 : 0);
+
+  const primMin = target * 0.95, primMax = target * 1.05;
+  const secMin  = target * 0.90, secMax  = target * 1.10;
+  const span = secMax - secMin;
+  const pct = v => span > 0 ? ((v - secMin) / span) * 100 : 50;
+
+  document.getElementById('zoneSecondary').style.left = '0%';
+  document.getElementById('zoneSecondary').style.width = '100%';
+  document.getElementById('zonePrimary').style.left = pct(primMin) + '%';
+  document.getElementById('zonePrimary').style.width = (pct(primMax)-pct(primMin)) + '%';
+  document.getElementById('tickTarget').style.left = pct(target) + '%';
+  document.getElementById('labelTarget').style.left = pct(target) + '%';
+  document.getElementById('labelTarget').textContent = fmt(target,3)+' g';
+  document.getElementById('labelMin').style.left = pct(primMin) + '%';
+  document.getElementById('labelMin').textContent = fmt(primMin,3);
+  document.getElementById('labelMax').style.left = pct(primMax) + '%';
+  document.getElementById('labelMax').textContent = fmt(primMax,3);
+  document.getElementById('labelDMin').style.left = '0%';
+  document.getElementById('labelDMin').textContent = fmt(secMin,3);
+  document.getElementById('labelDMax').style.left = '100%';
+  document.getElementById('labelDMax').textContent = fmt(secMax,3);
+
+  const measured = parseFloat(els.measured.value);
+  const pointerEl = document.getElementById('pointer');
+  const statusEl = document.getElementById('qcStatus');
+  if(!isNaN(measured)){
+    const clamped = Math.max(secMin - span*0.05, Math.min(secMax + span*0.05, measured));
+    pointerEl.style.display = 'block';
+    pointerEl.style.left = pct(clamped) + '%';
+    if(measured >= primMin && measured <= primMax){
+      statusEl.className = 'qc-status pass'; statusEl.textContent = 'PASS — innerhalb Primärtoleranz';
+    } else if(measured >= secMin && measured <= secMax){
+      statusEl.className = 'qc-status warn'; statusEl.textContent = 'WARN — nur Doppelgrenze erfüllt';
+    } else {
+      statusEl.className = 'qc-status fail'; statusEl.textContent = 'FAIL — außerhalb Toleranz';
+    }
+  } else {
+    pointerEl.style.display = 'none';
+    statusEl.className = 'qc-status idle'; statusEl.textContent = 'Kein Messwert';
+  }
+
+  saveState();
+}
+
+async function saveState(){
+  const state = Object.fromEntries(ids.map(id => [id, els[id].value]));
+  try{ localStorage.setItem(NS+STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+  if(!hasBridge) return;
+  try{ await window.storage.set(NS+STORAGE_KEY, JSON.stringify(state), false); }catch(e){}
+}
+
+async function loadState(){
+  let raw = null;
+  if(hasBridge){
+    try{
+      const res = await window.storage.get(NS+STORAGE_KEY, false);
+      if(res && res.value) raw = res.value;
+    }catch(e){}
+  }
+  if(!raw){
+    try{ raw = localStorage.getItem(NS+STORAGE_KEY); }catch(e){}
+  }
+  if(raw){
+    try{
+      const state = JSON.parse(raw);
+      ids.forEach(id => { if(state[id] !== undefined && id !== 'measured') els[id].value = state[id]; });
+    }catch(e){}
+  }
+  syncRangeFromInput();
+  calc();
+}
+
+els.pieces.addEventListener('input', ()=>{ syncRangeFromInput(); calc(); });
+piecesRange.addEventListener('input', ()=>{ syncInputFromRange(); calc(); });
+presetBtns.forEach(btn => {
+  btn.addEventListener('click', ()=>{
+    els.pieces.value = btn.dataset.pieces;
+    syncRangeFromInput();
+    calc();
+  });
+});
+ids.filter(id => id !== 'pieces').forEach(id => els[id].addEventListener('input', calc));
+
+loadState();
+})();
+</script>
+</body>
+</html>

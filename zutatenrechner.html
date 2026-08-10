@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zutatenrechner · DEF-THC-10</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#0f171a;
+  --panel:#162124;
+  --panel-raised:#1c2a2e;
+  --border:#28383d;
+  --text:#eaf1f2;
+  --muted:#84979d;
+  --accent:#5ec8d8;
+  --accent-dim:#2f5a62;
+  --warm:#f0a04b;
+  --good:#7ecb8f;
+  --bad:#e2645a;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(94,200,216,0.07), transparent 60%),
+    var(--bg);
+  color:var(--text);
+  font-family:'IBM Plex Mono', monospace;
+  min-height:100vh;
+  padding:2.5rem 1.25rem 5rem;
+}
+.wrap{max-width:1040px; margin:0 auto;}
+
+.nav{display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1.5rem;}
+.nav a{
+  text-decoration:none; color:var(--muted);
+  font-size:.72rem; letter-spacing:.06em;
+  padding:.35rem .7rem; border:1px solid var(--border); border-radius:999px;
+}
+.nav a:hover{color:var(--text); border-color:var(--accent-dim);}
+.nav a.active{color:#0f171a; background:var(--accent); border-color:transparent; font-weight:600;}
+
+header{margin-bottom:2rem;}
+.eyebrow{
+  display:inline-flex; align-items:center; gap:.5rem;
+  font-size:.68rem; letter-spacing:.18em; text-transform:uppercase;
+  color:var(--accent); border:1px solid var(--accent-dim);
+  padding:.3rem .6rem; border-radius:2px; margin-bottom:1rem;
+}
+.eyebrow::before{content:''; width:6px; height:6px; background:var(--accent); border-radius:50%; box-shadow:0 0 8px var(--accent);}
+h1{
+  font-family:'Space Grotesk', sans-serif;
+  font-weight:700;
+  font-size:clamp(2rem, 5vw, 2.85rem);
+  letter-spacing:-.01em; line-height:1.05;
+}
+h1 em{font-style:normal; color:var(--accent);}
+.sub{color:var(--muted); font-size:.85rem; margin-top:.6rem; max-width:58ch; line-height:1.5;}
+
+.grid{display:grid; grid-template-columns:320px 1fr; gap:1.25rem;}
+@media(max-width:820px){ .grid{grid-template-columns:1fr;} }
+
+.panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:1.35rem 1.35rem 1.5rem;
+}
+.panel h2{
+  font-family:'Space Grotesk', sans-serif;
+  font-size:.72rem; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--muted); font-weight:600; margin-bottom:1.1rem;
+  display:flex; align-items:center; gap:.5rem;
+}
+.panel h2::after{content:''; flex:1; height:1px; background:var(--border);}
+
+.field{margin-bottom:1rem;}
+.field label{
+  display:flex; justify-content:space-between; align-items:baseline;
+  font-size:.72rem; color:var(--muted); margin-bottom:.35rem;
+}
+.field label span.unit{color:var(--accent); font-size:.68rem;}
+.field input[type="number"]{
+  width:100%; background:var(--panel-raised); border:1px solid var(--border);
+  color:var(--text); font-family:'IBM Plex Mono', monospace; font-size:.95rem;
+  padding:.55rem .6rem; border-radius:4px; outline:none;
+}
+.field input[type="number"]:focus{border-color:var(--accent);}
+
+.batch-regulator{
+  background:var(--panel-raised);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:1rem .95rem 1.1rem;
+  margin-bottom:1.1rem;
+}
+.batch-regulator .br-top{
+  display:flex; justify-content:space-between; align-items:baseline;
+  margin-bottom:.55rem;
+}
+.batch-regulator .br-label{
+  font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted);
+}
+.batch-regulator .br-value{
+  font-family:'Space Grotesk', sans-serif; font-size:1.35rem; font-weight:700; color:var(--accent);
+}
+.batch-regulator .br-value small{font-size:.7rem; color:var(--muted); font-weight:500; margin-left:.2rem;}
+.batch-regulator input[type="range"]{
+  -webkit-appearance:none; appearance:none;
+  width:100%; height:8px; border-radius:999px;
+  background:linear-gradient(90deg, var(--accent-dim), var(--accent));
+  outline:none; cursor:pointer;
+}
+.batch-regulator input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none; appearance:none;
+  width:20px; height:20px; border-radius:50%;
+  background:var(--text); border:3px solid var(--accent);
+  box-shadow:0 0 0 4px rgba(94,200,216,0.18);
+  cursor:grab;
+}
+.batch-regulator input[type="range"]::-moz-range-thumb{
+  width:20px; height:20px; border-radius:50%;
+  background:var(--text); border:3px solid var(--accent); cursor:grab;
+}
+.batch-regulator .br-scale{
+  display:flex; justify-content:space-between;
+  margin-top:.45rem; font-size:.62rem; color:var(--muted);
+}
+.presets{display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.75rem;}
+.presets button{
+  appearance:none; border:1px solid var(--border); background:transparent;
+  color:var(--muted); font-family:'IBM Plex Mono', monospace; font-size:.68rem;
+  padding:.4rem .6rem; border-radius:4px; cursor:pointer; min-height:32px;
+}
+.presets button:hover{border-color:var(--accent); color:var(--text);}
+.presets button.active{background:var(--accent); color:#0f171a; border-color:transparent; font-weight:600;}
+
+.seg{
+  display:flex; flex-wrap:wrap; gap:.35rem; margin-bottom:1rem;
+}
+.seg button{
+  appearance:none; border:1px solid var(--border); background:var(--panel-raised);
+  color:var(--muted); font-family:'IBM Plex Mono', monospace; font-size:.72rem;
+  padding:.45rem .65rem; border-radius:4px; cursor:pointer;
+}
+.seg button.active{background:var(--accent); color:#0f171a; border-color:transparent; font-weight:600;}
+
+.results{display:flex; flex-direction:column; gap:1.25rem;}
+.stat-row{display:grid; grid-template-columns:repeat(3,1fr); gap:.75rem;}
+@media(max-width:600px){.stat-row{grid-template-columns:1fr 1fr;}}
+.stat{
+  background:var(--panel-raised); border:1px solid var(--border); border-radius:4px;
+  padding:.75rem .85rem;
+}
+.stat .k{font-size:.62rem; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; margin-bottom:.3rem;}
+.stat .v{font-family:'Space Grotesk', sans-serif; font-size:1.2rem; font-weight:600;}
+.stat .v small{font-size:.62rem; color:var(--muted); font-weight:400; margin-left:.15rem;}
+
+table{width:100%; border-collapse:collapse; font-size:.82rem;}
+table th{
+  text-align:left; font-size:.62rem; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--muted); padding:.4rem .5rem; border-bottom:1px solid var(--border); font-weight:500;
+}
+table td{padding:.55rem .5rem; border-bottom:1px solid var(--border); vertical-align:middle;}
+table tr:last-child td{border-bottom:none; font-weight:600; color:var(--accent);}
+table td.num{text-align:right; font-variant-numeric:tabular-nums;}
+table td.tag{font-size:.68rem; color:var(--muted);}
+table tr.dest td{color:var(--warm);}
+table .kind{
+  display:inline-block; font-size:.58rem; letter-spacing:.06em; text-transform:uppercase;
+  padding:.15rem .35rem; border-radius:3px; border:1px solid var(--border); color:var(--muted);
+}
+table .kind.calc{border-color:var(--warm); color:var(--warm);}
+table .kind.fixed{border-color:var(--accent-dim); color:var(--accent);}
+table .kind.scaled{border-color:var(--border); color:var(--muted);}
+
+.bar{height:6px; border-radius:999px; background:var(--border); overflow:hidden;}
+.bar > span{display:block; height:100%; background:var(--accent); width:0%;}
+
+.note{margin-top:.9rem; font-size:.72rem; color:var(--muted); line-height:1.5;}
+.note strong{color:var(--text);}
+.note code{color:var(--accent);}
+
+footer{margin-top:2rem; font-size:.72rem; color:var(--muted); line-height:1.6; max-width:70ch;}
+footer code{color:var(--accent);}
+
+@media (prefers-reduced-motion: reduce){
+  .bar > span{transition:none !important;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="nav" aria-label="Hauptnavigation">
+    <a href="def-thc-10-dashboard.html">Dashboard</a>
+    <a class="active" href="zutatenrechner.html">Zutatenrechner</a>
+    <a href="gelierregler.html">Gelierregler</a>
+    <a href="techstack.html">Ops Tech-Stack</a>
+  </nav>
+
+  <header>
+    <div class="eyebrow">Rezeptur-Tool · DEF-THC-10</div>
+    <h1>Zutaten<em>rechner</em></h1>
+    <p class="sub">Batch-Größe einstellen — alle Rohstoffmengen werden aus der bestätigten 3,3&nbsp;g · 440er-Rezeptur präzise hochgerechnet. Destillat folgt CoA-Potenz und THC-Ziel/Stück.</p>
+  </header>
+
+  <div class="grid">
+    <div class="panel">
+      <h2>Batch-Größe</h2>
+
+      <div class="batch-regulator" aria-label="Netto-Stückzahl Regler">
+        <div class="br-top">
+          <span class="br-label">Netto-Stückzahl</span>
+          <span class="br-value"><span id="piecesLive">440</span><small>Stk.</small></span>
+        </div>
+        <input type="range" id="piecesRange" min="40" max="2000" step="10" value="440"
+          aria-valuemin="40" aria-valuemax="2000" aria-valuenow="440" aria-label="Netto-Stückzahl">
+        <div class="br-scale"><span>40</span><span>400</span><span>880</span><span>2000</span></div>
+        <div class="presets" role="group" aria-label="Stückzahl-Presets">
+          <button type="button" data-pieces="400">400</button>
+          <button type="button" data-pieces="440" class="active">440</button>
+          <button type="button" data-pieces="800">800</button>
+          <button type="button" data-pieces="880">880</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Stückzahl (netto) <span class="unit">Stk.</span></label>
+        <input type="number" id="pieces" value="440" step="1" min="1">
+      </div>
+      <div class="field">
+        <label>Puffer / Überschuss <span class="unit">%</span></label>
+        <input type="number" id="buffer" value="10" step="0.5" min="0">
+      </div>
+
+      <h2 style="margin-top:1.4rem;">Stückmasse</h2>
+      <div class="seg" id="massSeg" role="group" aria-label="Stückmasse">
+        <button type="button" data-mass="3.0">3,0 g</button>
+        <button type="button" data-mass="3.3" class="active">3,3 g</button>
+        <button type="button" data-mass="3.5">3,5 g</button>
+      </div>
+      <div class="field">
+        <label>Stückmasse (exakt) <span class="unit">g</span></label>
+        <input type="number" id="pieceMass" value="3.3" step="0.01" min="0.1">
+      </div>
+
+      <h2 style="margin-top:1.4rem;">Wirkstoff</h2>
+      <div class="field">
+        <label>THC-Ziel / Stück <span class="unit">mg</span></label>
+        <input type="number" id="thcTarget" value="10" step="0.1" min="0">
+      </div>
+      <div class="field">
+        <label>Destillat-Potenz (CoA) <span class="unit">% THC</span></label>
+        <input type="number" id="potency" value="88.72" step="0.01" min="0.01">
+      </div>
+
+      <p class="note">
+        <strong>Basis:</strong> bestätigte Charge <code>3,3 g × 440</code>
+        (TNC 3,0 g · Säure 26,0 g · Pektin 48 g · Glukose 620 g · Zucker 480 g · Wasser 270 g · Aroma 4,5 g).
+        Destillat wird immer aus THC-Ziel × Bruttostückzahl / CoA gerechnet.
+      </p>
+    </div>
+
+    <div class="results">
+      <div class="panel">
+        <h2>Charge</h2>
+        <div class="stat-row">
+          <div class="stat"><div class="k">Bruttostückzahl</div><div class="v" id="outGross">–</div></div>
+          <div class="stat"><div class="k">Batch-Sollmasse</div><div class="v" id="outTarget">–</div></div>
+          <div class="stat"><div class="k">BOM-Summe</div><div class="v" id="outBom">–</div></div>
+        </div>
+        <div class="stat-row" style="margin-top:.75rem;">
+          <div class="stat"><div class="k">Destillat</div><div class="v" id="outDist">–</div></div>
+          <div class="stat"><div class="k">THC gesamt</div><div class="v" id="outThc">–</div></div>
+          <div class="stat"><div class="k">Skalierung</div><div class="v" id="outScale">–</div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Zutaten · Einwaage</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Zutat</th>
+              <th>Typ</th>
+              <th class="num">Menge</th>
+              <th class="num">Anteil</th>
+              <th style="width:22%"></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p class="note" id="deltaNote"></p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Skalierung: <code>scale = (Stückmasse × Bruttostückzahl) / (3,3 × 440)</code>.
+    Skalierbare Zutaten × scale. Destillat = <code>(THC_mg × Brutto) / (Potenz%/100) / 1000</code>.
+    Werte speichern lokal. Keine Freigabeentscheidung — Rechenhilfe für DEF-THC-10.
+  </footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* Bestätigte 3,3 g · 440 Basis (Dashboard BASE) */
+const BASE = {
+  pieceG: 3.3,
+  pieces: 440,
+  fixed: { tnc: 3.0, saeure: 26.0 },
+  scalable: { pektin: 48.0, glukose: 620.0, zucker: 480.0, wasser: 270.0, aroma: 4.5 }
+};
+
+const NS = 'defthc10:';
+const KEY = 'zutatenrechner-v1';
+const hasBridge = typeof window.storage !== 'undefined' && typeof window.storage.get === 'function';
+
+const els = {
+  pieces: document.getElementById('pieces'),
+  piecesRange: document.getElementById('piecesRange'),
+  piecesLive: document.getElementById('piecesLive'),
+  buffer: document.getElementById('buffer'),
+  pieceMass: document.getElementById('pieceMass'),
+  thcTarget: document.getElementById('thcTarget'),
+  potency: document.getElementById('potency'),
+  rows: document.getElementById('rows'),
+  deltaNote: document.getElementById('deltaNote')
+};
+
+const fmt = (n,d)=> isFinite(n)
+  ? n.toLocaleString('de-DE',{minimumFractionDigits:d, maximumFractionDigits:d, useGrouping:false})
+  : '–';
+
+function num(el){ const v = parseFloat(el.value); return isFinite(v) ? v : 0; }
+
+function syncRange(){
+  const n = Math.max(1, Math.round(num(els.pieces)) || 1);
+  els.piecesLive.textContent = String(n);
+  const clamped = Math.max(40, Math.min(2000, n));
+  els.piecesRange.value = String(clamped);
+  els.piecesRange.setAttribute('aria-valuenow', String(clamped));
+  document.querySelectorAll('.presets [data-pieces]').forEach(b=>{
+    b.classList.toggle('active', parseInt(b.dataset.pieces,10) === n);
+  });
+}
+
+function syncMassButtons(){
+  const m = num(els.pieceMass);
+  document.querySelectorAll('#massSeg [data-mass]').forEach(b=>{
+    b.classList.toggle('active', Math.abs(parseFloat(b.dataset.mass) - m) < 0.001);
+  });
+}
+
+function compute(){
+  const netto = Math.max(1, Math.round(num(els.pieces)) || 1);
+  const buffer = Math.max(0, num(els.buffer));
+  const pieceG = Math.max(0.01, num(els.pieceMass));
+  const thcMg = Math.max(0, num(els.thcTarget));
+  const potency = Math.max(0.01, num(els.potency));
+
+  const gross = Math.ceil(netto * (1 + buffer/100));
+  const scale = (pieceG * gross) / (BASE.pieceG * BASE.pieces);
+  const thcTotalMg = thcMg * gross;
+  const destillatG = (thcTotalMg / 1000) / (potency / 100);
+  const targetMass = pieceG * gross;
+
+  const rows = [
+    {key:'destillat', name:'THC-Destillat', g: destillatG, kind:'calc', hint:'aus CoA × THC-Ziel'},
+    {key:'tnc', name:'TNC', g: BASE.fixed.tnc * scale, kind:'scaled', hint:'aus Basis skaliert'},
+    {key:'saeure', name:'Säure', g: BASE.fixed.saeure * scale, kind:'scaled', hint:'aus Basis skaliert'},
+    {key:'pektin', name:'Pektin SAG 509', g: BASE.scalable.pektin * scale, kind:'scaled', hint:'proportional'},
+    {key:'glukose', name:'Glukosesirup', g: BASE.scalable.glukose * scale, kind:'scaled', hint:'proportional'},
+    {key:'zucker', name:'Zucker', g: BASE.scalable.zucker * scale, kind:'scaled', hint:'proportional'},
+    {key:'wasser', name:'Wasser', g: BASE.scalable.wasser * scale, kind:'scaled', hint:'proportional'},
+    {key:'aroma', name:'Aroma', g: BASE.scalable.aroma * scale, kind:'scaled', hint:'proportional'}
+  ];
+
+  const bom = rows.reduce((s,r)=>s+r.g, 0);
+  const delta = bom - targetMass;
+
+  return {netto, buffer, pieceG, gross, scale, thcTotalMg, destillatG, targetMass, rows, bom, delta, potency, thcMg};
+}
+
+function kindLabel(k){
+  if(k==='calc') return 'calc';
+  if(k==='fixed') return 'fest';
+  return 'skaliert';
+}
+
+function render(){
+  syncRange();
+  syncMassButtons();
+  const c = compute();
+
+  document.getElementById('outGross').innerHTML = `${c.gross}<small>Stk.</small>`;
+  document.getElementById('outTarget').innerHTML = `${fmt(c.targetMass,1)}<small>g</small>`;
+  document.getElementById('outBom').innerHTML = `${fmt(c.bom,1)}<small>g</small>`;
+  document.getElementById('outDist').innerHTML = `${fmt(c.destillatG,3)}<small>g</small>`;
+  document.getElementById('outThc').innerHTML = `${fmt(c.thcTotalMg,0)}<small>mg</small>`;
+  document.getElementById('outScale').innerHTML = `× ${fmt(c.scale,4)}`;
+
+  els.rows.innerHTML = '';
+  c.rows.forEach(r=>{
+    const pct = c.bom > 0 ? (r.g / c.bom * 100) : 0;
+    const tr = document.createElement('tr');
+    if(r.key==='destillat') tr.className = 'dest';
+    const barColor = r.key==='destillat' ? 'var(--warm)' : 'var(--accent)';
+    tr.innerHTML =
+      `<td>${r.name}<div class="tag">${r.hint}</div></td>`+
+      `<td><span class="kind ${r.kind}">${kindLabel(r.kind)}</span></td>`+
+      `<td class="num">${fmt(r.g, r.key==='destillat'?3:2)} g</td>`+
+      `<td class="num">${fmt(pct,1)} %</td>`+
+      `<td><div class="bar"><span style="width:${Math.min(100,pct)}%;background:${barColor}"></span></div></td>`;
+    els.rows.appendChild(tr);
+  });
+
+  const totalTr = document.createElement('tr');
+  totalTr.innerHTML =
+    `<td>Summe Einwaagen</td><td></td>`+
+    `<td class="num">${fmt(c.bom,2)} g</td>`+
+    `<td class="num">100 %</td><td></td>`;
+  els.rows.appendChild(totalTr);
+
+  const sign = c.delta >= 0 ? '+' : '−';
+  els.deltaNote.innerHTML =
+    `<strong>Batch-Soll</strong> (Stückmasse × Brutto) = <code>${fmt(c.targetMass,2)} g</code>. `+
+    `BOM-Summe = <code>${fmt(c.bom,2)} g</code> `+
+    `(Δ ${sign}${fmt(Math.abs(c.delta),2)} g). `+
+    `Netto ${c.netto} + ${fmt(c.buffer,1)} % Puffer → Brutto ${c.gross}.`;
+
+  save();
+}
+
+async function save(){
+  const state = {
+    pieces: els.pieces.value,
+    buffer: els.buffer.value,
+    pieceMass: els.pieceMass.value,
+    thcTarget: els.thcTarget.value,
+    potency: els.potency.value
+  };
+  const raw = JSON.stringify(state);
+  try{ localStorage.setItem(NS+KEY, raw); }catch(e){}
+  if(hasBridge){
+    try{ await window.storage.set(NS+KEY, raw, false); }catch(e){}
+  }
+}
+
+async function load(){
+  let raw = null;
+  if(hasBridge){
+    try{
+      const r = await window.storage.get(NS+KEY, false);
+      if(r && r.value) raw = r.value;
+    }catch(e){}
+  }
+  if(!raw){
+    try{ raw = localStorage.getItem(NS+KEY); }catch(e){}
+  }
+  if(raw){
+    try{
+      const s = JSON.parse(raw);
+      ['pieces','buffer','pieceMass','thcTarget','potency'].forEach(k=>{
+        if(s[k] !== undefined) els[k].value = s[k];
+      });
+    }catch(e){}
+  }
+  render();
+}
+
+els.pieces.addEventListener('input', render);
+els.piecesRange.addEventListener('input', ()=>{
+  els.pieces.value = els.piecesRange.value;
+  render();
+});
+els.buffer.addEventListener('input', render);
+els.pieceMass.addEventListener('input', render);
+els.thcTarget.addEventListener('input', render);
+els.potency.addEventListener('input', render);
+
+document.querySelectorAll('.presets [data-pieces]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    els.pieces.value = btn.dataset.pieces;
+    render();
+  });
+});
+document.querySelectorAll('#massSeg [data-mass]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    els.pieceMass.value = btn.dataset.mass;
+    render();
+  });
+});
+
+load();
+})();
+</script>
+</body>
+</html>
