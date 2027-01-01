@@ -38,6 +38,6 @@ with sync_playwright() as p:
         page.get_by_text("Import übernommen", exact=False).wait_for()
     for width in (320, 390, 1440):
         page.set_viewport_size({"width": width, "height": 900})
-        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, page.evaluate("Array.from(document.querySelectorAll(\'body *\')).filter(el => el.getBoundingClientRect().right > innerWidth + 1).map(el => [el.tagName, el.className, el.id, el.getBoundingClientRect().right]).slice(0,12)"))
     assert not errors, errors
     browser.close()
