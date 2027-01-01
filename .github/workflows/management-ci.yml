@@ -1,0 +1,29 @@
+name: Management workspace checks
+on:
+  pull_request:
+    paths:
+      - 'management*'
+      - '.github/workflows/management-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test management.test.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - run: |
+          python -m http.server 8765 --bind 127.0.0.1 &
+          for attempt in 1 2 3 4 5; do curl -fsS http://127.0.0.1:8765/management.html >/dev/null && break; sleep 1; done
+          python management-browser-test.py
